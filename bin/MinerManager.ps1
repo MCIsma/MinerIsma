@@ -1,16 +1,16 @@
 # ===============================================================================
-# MinerIsma v2.2.0 Beta - MinerManager.ps1 - Gerenciador Miner Solo BTC Tray Icon
+# MinerIsma v2.3.0 Beta - MinerManager.ps1 - Gerenciador Miner Solo BTC Tray Icon
 # ===============================================================================
 #  PROOF OF EXISTENCE / PRIOR ART RECORD / INTELLECTUAL PROPERTY REGISTRATION
 # -------------------------------------------------------------------------------
-# Registered Previous Version : MinerIsma_v2.1.2.exe
-# Consolidated File Hex Hash  : (0x)E5FE414E13E83C5CAC49A4AF3455715E99E637461EDC99AB7EDC78939A433637
-# Blockchain Network          : Polygon Mainnet / Ethereum Mainnet
-# Transaction ID (polygonscan): 0x0e3f70814115e5bbbb66409f61944c560e99b498befcbd9d1a37c9b8c4b7e00e
-# Link Verificador            : https://polygonscan.com/tx/0x0e3f70814115e5bbbb66409f61944c560e99b498befcbd9d1a37c9b8c4b7e00e
+# Registered Previous Version : MinerIsma_v2.2.0.exe
+# Consolidated File Hex Hash  : (0x)35AD052448BEA5CFA23609F84C156ED79A79ADAAD8BCA20CB2B5C387DC323E8E
+# Blockchain Network          : Ethereum Mainnet
+# Transaction ID (polygonscan): 0x9382bd53eb59f3728d51a067a3a2b96c9733c0660bc0f74e941355b6cfd2f6bd
+# Link Verificador            : https://etherscan.io/tx/0x9382bd53eb59f3728d51a067a3a2b96c9733c0660bc0f74e941355b6cfd2f6bd
 # Subscriber Wallet (Author)  : 0xF72C0Ee272eEf5c52018dA877ED2EF61c9434015
 # Copyright (c) MCIsma / 2026 : GNU General Public License v3.0 - resources\LICENSE
-# Algoritmo Hash              : SHA-256 (Get-FileHash) | Timestamp: 2026-11-11 20:47 UTC-03
+# Algoritmo Hash              : SHA-256 (Get-FileHash) | Timestamp: 2026-11-16 19:41 UTC-03
 # Historico detalhado disponivel em: resources\RELEASE_NOTES.md
 # ===============================================================================
 
@@ -39,6 +39,7 @@ $global:TutorialFileName     = "Tutorial.html"
 $global:CustomIconFileName   = "iconeMinerIsmaFull4b.ico"
 $global:DonateQrFileName     = "QRcode-LNURL-BTC_On-EVM-1800x580_450dpi.png"
 $global:LangPacksFileName    = "MinerIsma_Langs.json"
+$global:CpuTempDirName       = "temperature"
 
 $global:SoundFileKMS         = "alerta_de_bloco-KMS.mp3"
 $global:SoundFileSenna       = "alerta_de_bloco-Senna.mp3"
@@ -59,7 +60,7 @@ $global:DonateAddrBtcOnChain = "bc1qy2wuwjz0c5hcw4r835erf9w7kjz9kmzprvgd7m"
 $global:DonateAddrEvm        = "0xF72C0Ee272eEf5c52018dA877ED2EF61c9434015"
 
 $global:VersionCheckUrl      = "https://rentry.co/MinerIsma-V"
-$global:BtcPriceUrl          = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"
+$global:BtcPriceUrl          = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,brl,eur"
 $global:FiatPriceUrl         = "https://economia.awesomeapi.com.br/last/USD-BRL,USD-EUR"
 $global:UrlPoolDashboard     = "https://web.public-pool.io/#/app/"
 $global:UrlDriveUpdates      = "https://drive.proton.me/urls/WF022MG27W#YknkVYHMQO4w"
@@ -70,6 +71,8 @@ $global:UrlCoinGecko         = "https://www.coingecko.com/pt-br"
 $global:UrlCalcConverter     = "https://coinmarketcap.com/pt-br/converter"
 $global:UrlAffinityCalc      = "https://bitsum.com/tools/cpu-affinity-calculator"
 $global:UrlFeedbackForm      = "https://docs.google.com/forms/d/e/1FAIpQLSe43fnq_EONpBqmIk37Shyf3j1WiWqDaPfECperMae3x2Purg/viewform?usp=publish-editor"
+$global:UrlCoreTempZip       = "https://www.alcpu.com/CoreTemp/CoreTemp64.zip"
+$global:UrlCoreTempSite      = "https://www.alcpu.com/CoreTemp"
 
 $global:UrlHalving1          = "https://boletimbitcoin.com/halving-bitcoin/"
 $global:UrlHalving2          = "https://br.investing.com/academy/crypto/halving-bitcoin/"
@@ -222,6 +225,7 @@ $global:LangTable = @{
     MenuTtfStats      = @($lblStatsMenuPT, "Stats: Your Luck", $lblStatsMenuES)
     MenuDesktopIcon   = @("Criar Icone Desktop", "Create Desktop Icon", "Crear Icono Escritorio")
     MenuThreadsPc     = @("Suas Threads no Pc", "Your Threads on PC", "Tus Threads en el PC")
+    MenuCpuTemp       = @("Temperatura CPU", "CPU Temperature", "Temperatura CPU")
     MenuAdvanced      = @("Avancado (PERIGO!)", "Advanced (DANGER!)", "Avanzado (PELIGRO!)")
     MenuCustomAdv     = @("Custom Avancado", "Custom Advanced", "Custom Avanzado")
     MenuSupport       = @("Apoie este Projeto", "Support this Project", "Apoya este Proyecto")
@@ -265,6 +269,53 @@ $global:LangTable = @{
     BtnCelebrate      = @("Comemorar!", "Celebrate!", "Celebrar!")
     BtnSaveApply      = @("Salvar e Aplicar", "Save & Apply", "Guardar y Aplicar")
     BtnRestoreDef     = @("Restaurar Padrao", "Restore Default", "Restaurar Patron")
+    BtnCancelRestore  = @("Restaurar Endereco", "Restore Address", "Restaurar Direccion")
+    CfgTamperAlert    = @("Detectamos alteracao nao autorizada. Caso nao reconheca o endereco BTC, seu Pc pode estar sob ataque.", "Unauthorized change detected. If you do not recognize the BTC address, your PC may be under attack.", "Se detecto un cambio no autorizado. Si no reconoces la direccion BTC, tu PC podria estar bajo ataque.")
+    CfgRestoredPref   = @("O endereco ", "The address ", "La direccion ")
+    CfgRestoredSuf    = @(" foi restaurado!", " has been restored!", " fue restaurada!")
+    MenuTimer         = @("Funcao Timer", "Timer Function", "Funcion Temporizador")
+    TmrWinTitle       = @("Funcao Timer", "Timer Function", "Funcion Temporizador")
+    TmrHeader         = @("Funcao Timer - Agendamento de Horarios e Potencia", "Timer Function - Schedule & Power Control", "Funcion Temporizador - Horarios y Potencia")
+    TmrChkEnable      = @("Ativar Funcao Timer (agendamento automatico)", "Enable Timer Function (automatic scheduling)", "Activar Funcion Temporizador (programacion automatica)")
+    TmrBaseLbl        = @("Faixa Base (restante do tempo / lacunas):", "Base Profile (remaining time / gaps):", "Franja Base (tiempo restante / huecos):")
+    TmrHint           = @("Nome da Faixa, ex.: Comercial / Noturno / Game / Trabalho", "Range Name, e.g.: Work / Night / Gaming / Study", "Nombre de Franja, ej.: Trabajo / Noche / Juego / Estudio")
+    TmrColOn          = @("On", "On", "On")
+    TmrColName        = @("Faixa / Nome (Opcional)", "Range / Name (Optional)", "Franja / Nombre (Opcional)")
+    TmrColFrom        = @("Das", "From", "De")
+    TmrColTo          = @("Ate", "To", "A")
+    TmrColAction      = @("Acao / Potencia", "Action / Power", "Accion / Potencia")
+    TmrDaysLetters    = @("D,S,T,Q,Q,S,S", "S,M,T,W,T,F,S", "D,L,M,X,J,V,S")
+    TmrDaysNames      = @("Dom,Seg,Ter,Qua,Qui,Sex,Sab", "Sun,Mon,Tue,Wed,Thu,Fri,Sat", "Dom,Lun,Mar,Mie,Jue,Vie,Sab")
+    TmrAllDays        = @("Todos os dias", "Every day", "Todos los dias")
+    TmrActPause       = @("Pausar Mineracao", "Pause Mining", "Pausar Mineria")
+    TmrActHard        = @("Perfil Hard", "Hard Profile", "Perfil Hard")
+    TmrPreviewLbl     = @("Somente Visualizacao (Resumo do Agendamento):", "Read-Only Preview (Schedule Summary):", "Solo Visualizacion (Resumen de Programacion):")
+    TmrPreviewOff     = @("Funcao Timer DESATIVADA (a agenda abaixo fica guardada para quando reativar).", "Timer Function DISABLED (schedule below is kept saved until re-enabled).", "Funcion Temporizador DESACTIVADA (la agenda queda guardada para reactivarla).")
+    TmrBaseTag        = @("Faixa Base", "Base Profile", "Franja Base")
+    TmrSlotWord       = @("Faixa", "Range", "Franja")
+    TmrSlotPrefix     = @("Fx", "Rg", "Fr")
+    TmrOtherHours     = @("demais horarios", "other hours", "demas horarios")
+    TmrErrTime        = @("Horario invalido na Faixa {0}. Use o formato 24h HH:MM (ex.: 08:00 ate 18:00).", "Invalid time in Range {0}. Use 24h HH:MM format (e.g., 08:00 to 18:00).", "Horario invalido en Franja {0}. Usa formato 24h HH:MM (ej.: 08:00 a 18:00).")
+    TmrErrMinDur      = @("A Faixa {0} precisa ter duracao minima de 1 hora (60 min) para proteger a CPU contra ciclos termicos curtos.", "Range {0} must have a minimum duration of 1 hour (60 min) to protect the CPU from short thermal cycling.", "La Franja {0} debe durar al menos 1 hora (60 min) para proteger la CPU contra ciclos termicos cortos.")
+    TmrErrNoDays      = @("Selecione pelo menos 1 dia da semana na Faixa {0}.", "Select at least 1 day of the week in Range {0}.", "Selecciona al menos 1 dia de la semana en la Franja {0}.")
+    TmrErrOverlap     = @("Conflito de horario detectado entre a Faixa {0} e a Faixa {1}. Ajuste os horarios ou dias para que nao se sobreponham.", "Schedule conflict detected between Range {0} and Range {1}. Adjust times or days so they do not overlap.", "Conflicto de horario detectado entre Franja {0} y Franja {1}. Ajusta horarios o dias para evitar superposicion.")
+    TmrErrNoHard      = @("Nenhum 'Perfil Hard' foi configurado ainda. Configure e salve um Perfil Hard no Modo Avancado primeiro, ou selecione outro perfil de potencia na lista.", "No 'Hard Profile' has been configured yet. Configure and save a Hard Profile in Advanced Mode first, or select another power profile from the list.", "Aun no hay un 'Perfil Hard' configurado. Configura y guarda un Perfil Hard en Modo Avanzado primero, o selecciona otro perfil de potencia en la lista.")
+    TmrRestoreMsg     = @("Deseja restaurar a Funcao Timer para o padrao de fabrica (desativada e agenda limpa)?", "Do you want to restore Timer Function to factory defaults (disabled and cleared)?", "Deseas restaurar la Funcion Temporizador al patron de fabrica (desactivada y limpia)?")
+    TmrTrayPaused     = @("Agenda em Pausa", "Schedule Paused", "Agenda en Pausa")
+    TempWinTitle      = @("Temperatura CPU (Suporte Core Temp)", "CPU Temperature (Core Temp Support)", "Temperatura CPU (Soporte Core Temp)")
+    TempHeader        = @("Monitor de Temperatura da CPU (Core Temp)", "CPU Temperature Monitor (Core Temp)", "Monitor de Temperatura de CPU (Core Temp)")
+    TempDesc1         = @("O MinerIsma oferece Suporte Inteligente ao Core Temp, renomado programa gratuito, portatil, leve e seguro, para exibir a temperatura da CPU na bandeja do sistema.", "MinerIsma offers Smart Support for Core Temp, a renowned free, portable, lightweight, and safe tool to display CPU temperature in the system tray.", "MinerIsma ofrece Soporte Inteligente para Core Temp, reconocido programa gratuito, portatil, ligero y seguro, para mostrar la temperatura de la CPU en la bandeja del sistema.")
+    TempStep1         = @("1. Clique em 'Baixar Core Temp' para salvar o arquivo oficial (CoreTemp64.zip).", "1. Click 'Download Core Temp' to save the official file (CoreTemp64.zip).", "1. Haz clic en 'Descargar Core Temp' para guardar el archivo oficial (CoreTemp64.zip).")
+    TempStep2         = @("2. Clique em 'Importar .zip Baixado', selecione o arquivo 'CoreTemp64.zip' e clique em Abrir: o MinerIsma extrai para a pasta 'temperature' e ja inicia o monitor configurado!", "2. Click 'Import Downloaded .zip', select 'CoreTemp64.zip' and click Open: MinerIsma extracts it to the 'temperature' folder and launches the configured monitor!", "2. Haz clic en 'Importar .zip Descargado', selecciona 'CoreTemp64.zip' y haz clic en Abrir: MinerIsma lo extrae a la carpeta 'temperature' e inicia el monitor configurado!")
+    TempTrayTip       = @("Dica: Se a temperatura ficar oculta na seta (^) da bandeja, arraste o numero para a Barra de Tarefas para fixa-lo.", "Tip: If the temperature is hidden in the tray arrow (^), drag the number onto the Taskbar to pin it.", "Consejo: Si la temperatura queda oculta en la flecha (^) de la bandeja, arrastra el numero a la Barra de Tareas para fijarlo.")
+    TempSiteLink      = @("Site oficial: alcpu.com/CoreTemp", "Official site: alcpu.com/CoreTemp", "Sitio oficial: alcpu.com/CoreTemp")
+    TempBtnDownload   = @("1. Baixar Core Temp", "1. Download Core Temp", "1. Descargar Core Temp")
+    TempBtnImport     = @("2. Importar .zip Baixado", "2. Import Downloaded .zip", "2. Importar .zip Descargado")
+    TempNotFoundZip   = @("O arquivo selecionado nao contem o 'Core Temp.exe'. Selecione o arquivo CoreTemp64.zip oficial (ou o proprio Core Temp.exe).", "The selected file does not contain 'Core Temp.exe'. Select the official CoreTemp64.zip archive (or Core Temp.exe directly).", "El archivo seleccionado no contiene 'Core Temp.exe'. Selecciona el archivo CoreTemp64.zip oficial (o Core Temp.exe directamente).")
+    TempImportErr     = @("Nao foi possivel extrair o arquivo .zip selecionado. Verifique se o download foi concluido corretamente.", "Could not extract the selected .zip file. Check if the download completed properly.", "No se pudo extraer el archivo .zip seleccionado. Verifica si la descarga termino correctamente.")
+    TempImportOk      = @("Core Temp importado com sucesso para a pasta 'temperature'! Iniciando monitor de temperatura...", "Core Temp successfully imported to the 'temperature' folder! Launching temperature monitor...", "Core Temp importado con exito en la carpeta 'temperature'! Iniciando monitor de temperatura...")
+    TempAlreadyRun    = @("O monitor de temperatura (Core Temp) ja esta em execucao na bandeja do sistema.", "The temperature monitor (Core Temp) is already running in the system tray.", "El monitor de temperatura (Core Temp) ya esta en ejecucion en la bandeja del sistema.")
+    TempUacCanceled   = @("Execucao do Core Temp cancelada (permissao de administrador necessaria para ler sensores da CPU).", "Core Temp launch canceled (administrator permission is required to read CPU sensors).", "Ejecucion de Core Temp cancelada (se requiere permiso de administrador para leer sensores de la CPU).")
     AdvWinTitle       = @("Modo Avancado", "Advanced Mode", "Modo Avanzado")
     AdvDangerHdr      = @("$warnChar ZONA DE PERIGO - MODO AVANCADO", "$warnChar DANGER ZONE - ADVANCED MODE", "$warnChar ZONA DE PELIGRO - MODO AVANZADO")
     AdvWarn1          = @("- Atencao: Essas funcoes sao capazes de superaquecer ou desestabilizar o seu Pc!", "- Warning: These functions can overheat or destabilize your PC!", "- Atencion: Estas funciones pueden sobrecalentar o desestabilizar tu PC!")
@@ -381,9 +432,9 @@ function Get-BtcLineText {
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, PresentationCore
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
-$global:AppVersion          = "MinerIsma_v2.2.0 - Beta"
-$global:VersionNumber       = "2.2.0"
-$global:ShortVersion        = "MinerIsma v2.2.0"
+$global:AppVersion          = "MinerIsma_v2.3.0 - Beta"
+$global:VersionNumber       = "2.3.0"
+$global:ShortVersion        = "MinerIsma v2.3.0"
 $global:BtcSym              = [string][char]0x20BF
 $global:BoltSym             = [string][char]0x26A1
 $global:StarSym             = [string][char]0x2605
@@ -420,6 +471,8 @@ $global:TutorialFile     = Join-Path $global:ResPath $global:TutorialFileName
 $global:CustomIconPath   = Join-Path $global:ResPath $global:CustomIconFileName
 $global:DonateQrPath     = Join-Path $global:ResPath $global:DonateQrFileName
 $global:LangPacksFile    = Join-Path $global:ResPath $global:LangPacksFileName
+$global:CpuTempDir       = Join-Path $global:RootPath $global:CpuTempDirName
+$global:CpuTempExe       = Join-Path $global:CpuTempDir "Core Temp.exe"
 
 if (Test-Path -LiteralPath $global:LangPacksFile) {
     try {
@@ -447,8 +500,6 @@ try {
     }
     if ((-not (Test-Path -LiteralPath $global:ConfigFile)) -and (Test-Path -LiteralPath $global:BackupConfigFile)) {
         Copy-Item -LiteralPath $global:BackupConfigFile -Destination $global:ConfigFile -Force -ErrorAction SilentlyContinue
-    } elseif (Test-Path -LiteralPath $global:ConfigFile) {
-        Copy-Item -LiteralPath $global:ConfigFile -Destination $global:BackupConfigFile -Force -ErrorAction SilentlyContinue
     }
     if ((-not (Test-Path -LiteralPath $global:TtfLogFile)) -and (Test-Path -LiteralPath $global:BackupTtfLogFile)) {
         Copy-Item -LiteralPath $global:BackupTtfLogFile -Destination $global:TtfLogFile -Force -ErrorAction SilentlyContinue
@@ -475,6 +526,16 @@ $global:LastSoloBlockHeight = 0
 $global:LastSoloBlockTime   = ""
 $global:LastSoloBlockPool   = ""
 $global:LastSoloBlockReward = ""
+$global:LoadedWalletSeal      = ""
+$global:TimerEnabled          = $false
+$global:TimerBaseAction       = ""
+$global:LoadedTimerSlots      = $null
+$global:TimerSlots            = @()
+$global:ManualPauseActive     = $false
+$global:TimerPausedBySchedule = $false
+$global:LastTimerCheckMinute  = ""
+$global:LastTimerSlotId       = ""
+$global:TimerPendingApply     = $false
 
 if (Test-Path $global:ConfigFile) {
     try {
@@ -511,6 +572,12 @@ if (Test-Path $global:ConfigFile) {
             $global:LastSoloBlockPool   = [string]$cfg.LastSoloBlockPool
             $global:LastSoloBlockReward = [string]$cfg.LastSoloBlockReward
         }
+        if (-not [string]::IsNullOrWhiteSpace([string]$cfg.WalletSeal)) {
+            $global:LoadedWalletSeal = [string]$cfg.WalletSeal
+        }
+        if ($null -ne $cfg.TimerEnabled) { $global:TimerEnabled = [bool]$cfg.TimerEnabled }
+        if (-not [string]::IsNullOrWhiteSpace([string]$cfg.TimerBaseAction)) { $global:TimerBaseAction = [string]$cfg.TimerBaseAction }
+        if ($null -ne $cfg.TimerSlots) { $global:LoadedTimerSlots = @($cfg.TimerSlots) }
     } catch {}
 }
 if (-not $global:LangLoadedFromCfg) {
@@ -551,6 +618,8 @@ $global:walletForm = $null
 $global:statForm   = $null
 $global:donForm    = $null
 $global:advForm    = $null
+$global:timerForm  = $null
+$global:tempForm   = $null
 $global:alertForm  = $null
 
 if ($global:SavedPulseMode -in @("2hx5", "4hx5")) {
@@ -611,6 +680,9 @@ public class ProcCtl {
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out DwmRect rect, int rectSize);
     [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
     [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
     public static extern IntPtr LoadImage(IntPtr hinst, string lpszName, uint uType, int cxDesired, int cyDesired, uint fuLoad);
     [DllImport("shell32.dll", SetLastError = true)]
@@ -717,6 +789,8 @@ public class ObsidianMenuColors : ProfessionalColorTable {
     public static string CurrentLangBadge = "BR";
     public static bool IsUpdateAvailable = false;
     public static bool IsAudioMuted = false;
+    public static bool IsLoading = true;
+    public static string LoadingChar = "\u27F3";
 
     private Color BgColor     { get { return IsLightMode ? Color.FromArgb(244, 241, 234) : Color.FromArgb(16, 21, 28); } }
     private Color MarginColor { get { return IsLightMode ? Color.FromArgb(232, 226, 214) : Color.FromArgb(10, 14, 20); } }
@@ -774,6 +848,20 @@ public class ObsidianMenuRenderer : ToolStripProfessionalRenderer {
             int langX = e.Item.Width - langW - 18, themeX = langX - themeW - 4;
             Rectangle rTheme = new Rectangle(themeX, boxY, themeW, boxH);
             Rectangle rLang  = new Rectangle(langX, boxY, langW, boxH);
+
+            if (ObsidianMenuColors.IsLoading && !string.IsNullOrEmpty(ObsidianMenuColors.LoadingChar)) {
+                string cleanTitle = (e.Text ?? "").TrimEnd();
+                int titleW = TextRenderer.MeasureText(g, cleanTitle, e.TextFont, new Size(300, e.Item.Height), TextFormatFlags.NoPadding).Width;
+                int spinX = leftAlignedX + titleW + 6;
+                int spinW = 20;
+                if (spinX + spinW <= themeX - 2) {
+                    Rectangle rSpin = new Rectangle(spinX, (e.Item.Height - 22) / 2 - 1, spinW, 22);
+                    Color spinCol = ObsidianMenuColors.IsLightMode ? Color.FromArgb(0, 135, 175) : Color.Cyan;
+                    using (Font fSpin = new Font("Segoe UI Symbol", 11.5f, FontStyle.Bold)) {
+                        TextRenderer.DrawText(g, ObsidianMenuColors.LoadingChar, fSpin, rSpin, spinCol, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                    }
+                }
+            }
 
             Color boxBg  = ObsidianMenuColors.IsLightMode ? Color.FromArgb(232, 226, 214) : Color.FromArgb(26, 33, 44);
             Color symCol = ObsidianMenuColors.IsLightMode ? Color.FromArgb(205, 102, 0) : Color.FromArgb(247, 147, 26);
@@ -853,9 +941,81 @@ public class ObsidianMenuRenderer : ToolStripProfessionalRenderer {
         }
     }
 }
+
+public class ObsidianComboBox : ComboBox {
+    public bool IsLightMode { get; set; }
+
+    public ObsidianComboBox() {
+        this.DrawMode = DrawMode.OwnerDrawFixed;
+        this.DropDownStyle = ComboBoxStyle.DropDownList;
+        this.FlatStyle = FlatStyle.Flat;
+        this.ItemHeight = 20;
+    }
+
+    protected override void OnDrawItem(DrawItemEventArgs e) {
+        if (e.Index < 0 || e.Index >= this.Items.Count) return;
+        bool isEdit = ((e.State & DrawItemState.ComboBoxEdit) == DrawItemState.ComboBoxEdit);
+        bool isSel  = ((e.State & DrawItemState.Selected) == DrawItemState.Selected) && !isEdit;
+
+        Color bgCol  = IsLightMode
+            ? (isSel ? Color.FromArgb(255, 236, 209) : Color.FromArgb(228, 222, 210))
+            : (isSel ? Color.FromArgb(40, 28, 14)    : Color.FromArgb(9, 13, 18));
+        Color txtCol = IsLightMode ? Color.FromArgb(180, 90, 0) : Color.Gold;
+
+        using (SolidBrush bBg = new SolidBrush(bgCol)) {
+            e.Graphics.FillRectangle(bBg, e.Bounds);
+        }
+        string txt = this.GetItemText(this.Items[e.Index]);
+        Rectangle textRect = new Rectangle(e.Bounds.X + 4, e.Bounds.Y, Math.Max(10, e.Bounds.Width - 6), e.Bounds.Height);
+        TextRenderer.DrawText(e.Graphics, txt, this.Font, textRect, txtCol, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+    }
+
+    protected override void WndProc(ref Message m) {
+        base.WndProc(ref m);
+        if (m.Msg == 0x000F) {
+            using (Graphics g = Graphics.FromHwnd(this.Handle)) {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                Color bgCol     = IsLightMode ? Color.FromArgb(228, 222, 210) : Color.FromArgb(9, 13, 18);
+                Color btnBgCol  = IsLightMode ? Color.FromArgb(232, 226, 214) : Color.FromArgb(22, 29, 38);
+                Color borderCol = Color.FromArgb(90, 60, 24);
+                Color arrowCol  = IsLightMode ? Color.FromArgb(205, 102, 0) : Color.FromArgb(247, 147, 26);
+
+                int btnW = 20;
+                Rectangle rBtn = new Rectangle(this.Width - btnW, 1, btnW - 1, this.Height - 2);
+
+                using (Pen pInner = new Pen(bgCol, 2)) {
+                    g.DrawRectangle(pInner, 1, 1, this.Width - 3, this.Height - 3);
+                }
+                using (SolidBrush bBtn = new SolidBrush(btnBgCol)) {
+                    g.FillRectangle(bBtn, rBtn);
+                }
+                using (Pen pBorder = new Pen(borderCol, 1)) {
+                    g.DrawLine(pBorder, this.Width - btnW, 1, this.Width - btnW, this.Height - 2);
+                    g.DrawRectangle(pBorder, 0, 0, this.Width - 1, this.Height - 1);
+                }
+                int cx = rBtn.Left + (rBtn.Width / 2);
+                int cy = this.Height / 2;
+                using (SolidBrush bArr = new SolidBrush(arrowCol)) {
+                    g.FillPolygon(bArr, new Point[] {
+                        new Point(cx - 4, cy - 2),
+                        new Point(cx + 4, cy - 2),
+                        new Point(cx,     cy + 3)
+                    });
+                }
+            }
+        }
+    }
+}
+
+public class NonStealingForm : Form {
+    public bool SuppressActivation { get; set; }
+    protected override bool ShowWithoutActivation {
+        get { return this.SuppressActivation; }
+    }
+}
 "@
 
-try { [ProcCtl]::SetCurrentProcessExplicitAppUserModelID("MinerIsma.SoloMiner.v2.2.0") | Out-Null } catch {}
+try { [ProcCtl]::SetCurrentProcessExplicitAppUserModelID("MinerIsma.SoloMiner.v2.3.0") | Out-Null } catch {}
 
 # ============================================================
 # FUNCOES HELPER DE INTERFACE, TEMA E CONTROLES VISUAIS
@@ -1063,7 +1223,7 @@ function Set-AppTheme {
     Save-MinerConfig
     Set-MenuObsidianTheme $menu
 
-    foreach ($frm in @($global:logForm, $global:tutForm, $global:walletForm, $global:statForm, $global:donForm, $global:advForm, $global:alertForm)) {
+    foreach ($frm in @($global:logForm, $global:tutForm, $global:walletForm, $global:statForm, $global:donForm, $global:advForm, $global:timerForm, $global:tempForm, $global:alertForm)) {
         if ($null -ne $frm -and (-not $frm.IsDisposed)) {
             Set-WindowDarkTheme $frm
         }
@@ -1071,6 +1231,12 @@ function Set-AppTheme {
     if ($null -ne $global:logScrollBar) {
         $global:logScrollBar.IsLightMode = ($global:Theme -eq "Light")
         $global:logScrollBar.Invalidate()
+    }
+    if (($null -ne $menu) -and $menu.Visible) {
+        try {
+            [ProcCtl]::SetForegroundWindow($menu.Handle) | Out-Null
+            $menu.Focus() | Out-Null
+        } catch {}
     }
     $global:LogQueue.Enqueue("[SISTEMA] Tema visual alterado para: $NewTheme")
 }
@@ -1080,6 +1246,151 @@ function Set-AppTheme {
 # ============================================================
 function Test-InternetConnected {
     try { return [System.Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable() } catch { return $true }
+}
+
+# --- Rede async (WebClient) - nao bloqueia a UI ---
+if ($null -eq $global:NetResultQueue) {
+    $global:NetResultQueue = [System.Collections.Concurrent.ConcurrentQueue[object]]::new()
+}
+$global:BgPriceBusy     = $false
+$global:BgUpdateBusy    = $false
+$global:BgPriceStartedAt  = $null
+$global:BgUpdateStartedAt = $null
+
+function Process-NetResultQueue {
+    try {
+        if ($global:BgPriceBusy -and $null -ne $global:BgPriceStartedAt) {
+            if (((Get-Date) - $global:BgPriceStartedAt).TotalSeconds -gt 20) { $global:BgPriceBusy = $false }
+        }
+        if ($global:BgUpdateBusy -and $null -ne $global:BgUpdateStartedAt) {
+            if (((Get-Date) - $global:BgUpdateStartedAt).TotalSeconds -gt 30) { $global:BgUpdateBusy = $false }
+        }
+    } catch {}
+
+    $item = $null
+    while ($global:NetResultQueue.TryDequeue([ref]$item)) {
+        try {
+            if ($null -eq $item) { continue }
+            $kind = [string]$item.Kind
+            if ($kind -eq "Price") {
+                $global:BgPriceBusy = $false
+                if ($item.Price -gt 0) {
+                    $global:LastBtcUsdValue = [double]$item.Price
+                    $global:LastBtcUsdFormatted = ([double]$item.Price).ToString("N2", [System.Globalization.CultureInfo]::InvariantCulture)
+                    if ($null -ne $global:btcPriceItem) {
+                        $global:btcPriceItem.Text = Get-BtcLineText "BtcNowPrefix" $global:LastBtcUsdFormatted
+                    }
+                }
+                $cgBrl = [double]$item.CgBrlPerUsd
+                $cgEur = [double]$item.CgEurPerUsd
+                if (($cgBrl -gt 0) -and ($cgEur -gt 0)) {
+                    Set-FiatFormattedValues $cgBrl $cgEur
+                } elseif ($item.FiatOk -eq $true) {
+                    Set-FiatFormattedValues ([double]$item.BrlRate) ([double]$item.EurRate)
+                } elseif (($cgBrl -gt 0) -or ($cgEur -gt 0)) {
+                    Set-FiatFormattedValues $cgBrl $cgEur
+                }
+            }
+            elseif ($kind -eq "PriceFail") {
+                $global:BgPriceBusy = $false
+            }
+            elseif ($kind -eq "Update") {
+                $global:BgUpdateBusy = $false
+                $remoteVerStr = [string]$item.RemoteVer
+                if ([string]::IsNullOrWhiteSpace($remoteVerStr)) { continue }
+                if ([version]$remoteVerStr -gt [version]$global:VersionNumber) {
+                    $wasAvail = $global:UpdateAvailable
+                    $global:UpdateAvailable = $true
+                    $global:LatestRemoteVersion = $remoteVerStr
+                    [ObsidianMenuColors]::IsUpdateAvailable = $true
+                    if ($null -ne $global:lnkUpdates) {
+                        $global:lnkUpdates.Text = "$(Get-Text 'LinkUpdates') (v$remoteVerStr)"
+                    }
+                    if ($null -ne $menu) { Set-MenuObsidianTheme $menu }
+                    if (-not $wasAvail) {
+                        $global:LogQueue.Enqueue("[SISTEMA] Nova versao disponivel para download: v$remoteVerStr (atual: v$($global:VersionNumber))")
+                    }
+                } else {
+                    $global:UpdateAvailable = $false
+                    [ObsidianMenuColors]::IsUpdateAvailable = $false
+                    if ($null -ne $global:lnkUpdates) { $global:lnkUpdates.Text = Get-Text "LinkUpdates" }
+                    if ($null -ne $menu) { Set-MenuObsidianTheme $menu }
+                    if (-not $global:VersionCheckDone) {
+                        $global:LogQueue.Enqueue("[SISTEMA] Checagem de atualizacao: v$($global:VersionNumber) atualizada (remota: v$remoteVerStr)")
+                    }
+                }
+                $global:VersionCheckDone = $true
+            }
+            elseif ($kind -eq "UpdateFail") {
+                $global:BgUpdateBusy = $false
+            }
+        } catch {
+            try { $global:BgPriceBusy = $false } catch {}
+            try { $global:BgUpdateBusy = $false } catch {}
+        }
+    }
+}
+
+function Initialize-AsyncPriceClient {
+    if ($null -ne $global:PriceWc) { return }
+    try {
+        $global:PriceWc = New-Object System.Net.WebClient
+        $global:PriceWc.Encoding = [System.Text.Encoding]::UTF8
+        try { $global:PriceWc.Headers.Remove("User-Agent") } catch {}
+        $global:PriceWc.Headers.Add("User-Agent", "MinerIsma/2.3.0")
+
+        Register-ObjectEvent -InputObject $global:PriceWc -EventName DownloadStringCompleted `
+            -SourceIdentifier "MinerIsmaPriceDone" -Action {
+            try {
+                if ($EventArgs.Cancelled -or $null -ne $EventArgs.Error) {
+                    [void]$global:NetResultQueue.Enqueue([pscustomobject]@{ Kind = "PriceFail" })
+                    return
+                }
+                $jsonText = [string]$EventArgs.Result
+                $price = 0.0; $cgBrl = 0.0; $cgEur = 0.0
+                $fiatOk = $false; $brlVal = 0.0; $eurVal = 0.0
+                try {
+                    $json = $jsonText | ConvertFrom-Json
+                    if ($json.bitcoin.usd) {
+                        $price = [double]$json.bitcoin.usd
+                        if (($price -gt 0) -and $json.bitcoin.brl) { $cgBrl = ([double]$json.bitcoin.brl) / $price }
+                        if (($price -gt 0) -and $json.bitcoin.eur) { $cgEur = ([double]$json.bitcoin.eur) / $price }
+                    }
+                } catch {}
+
+                if (-not (($cgBrl -gt 0) -and ($cgEur -gt 0))) {
+                    foreach ($fu in @(
+                        "https://api.frankfurter.app/latest?from=USD&to=BRL,EUR",
+                        "https://open.er-api.com/v6/latest/USD"
+                    )) {
+                        if (($brlVal -gt 0) -and ($eurVal -gt 0)) { break }
+                        try {
+                            $wc2 = New-Object System.Net.WebClient
+                            $wc2.Encoding = [System.Text.Encoding]::UTF8
+                            $wc2.Headers.Add("User-Agent", "MinerIsma/2.3.0")
+                            $raw = $wc2.DownloadString($fu)
+                            $wc2.Dispose()
+                            if ([string]::IsNullOrWhiteSpace($raw)) { continue }
+                            $j = $raw | ConvertFrom-Json
+                            if ($null -ne $j.rates) {
+                                if (($brlVal -le 0) -and $j.rates.BRL) { $brlVal = [double]$j.rates.BRL }
+                                if (($eurVal -le 0) -and $j.rates.EUR) { $eurVal = [double]$j.rates.EUR }
+                            }
+                        } catch {}
+                    }
+                    if (($brlVal -gt 0) -or ($eurVal -gt 0)) { $fiatOk = $true }
+                }
+
+                [void]$global:NetResultQueue.Enqueue([pscustomobject]@{
+                    Kind = "Price"; Price = $price
+                    CgBrlPerUsd = $cgBrl; CgEurPerUsd = $cgEur
+                    FiatOk = $fiatOk; BrlRate = $brlVal; EurRate = $eurVal
+                })
+            } catch {
+                [void]$global:NetResultQueue.Enqueue([pscustomobject]@{ Kind = "PriceFail" })
+            }
+        } | Out-Null
+    } catch {}
 }
 
 function Measure-PoolLatency {
@@ -1277,38 +1588,94 @@ function Extract-VersionFromText {
 }
 
 function Check-MinerUpdate {
+    if ($global:BgUpdateBusy) { return }
     if ([string]::IsNullOrWhiteSpace($global:VersionCheckUrl) -or (-not (Test-InternetConnected))) { return }
+
+    $baseUrl = $global:VersionCheckUrl.Trim().TrimEnd('/')
+    $urls = New-Object System.Collections.Generic.List[string]
+    if ($baseUrl -match "^https?://rentry\.(co|org)/[^/]+$") {
+        $altHost = if ($baseUrl -match "rentry\.co") { $baseUrl -replace "rentry\.co", "rentry.org" } else { $baseUrl -replace "rentry\.org", "rentry.co" }
+        [void]$urls.Add("$baseUrl/raw"); [void]$urls.Add("$altHost/raw")
+        [void]$urls.Add($baseUrl); [void]$urls.Add($altHost)
+    } else {
+        [void]$urls.Add($baseUrl)
+    }
+
+    $global:BgUpdateBusy = $true
+    $global:BgUpdateStartedAt = Get-Date
+    $urlArray = @($urls.ToArray())
+    $queueRef = $global:NetResultQueue
+
     try {
-        $baseUrl = $global:VersionCheckUrl.Trim().TrimEnd('/')
-        $urlsToTry = @()
-        if ($baseUrl -match "^https?://rentry\.(co|org)/[^/]+$") {
-            $altHost = if ($baseUrl -match "rentry\.co") { $baseUrl -replace "rentry\.co", "rentry.org" } else { $baseUrl -replace "rentry\.org", "rentry.co" }
-            $urlsToTry += @("$baseUrl/raw", "$altHost/raw", $baseUrl, $altHost)
-        } else { $urlsToTry += $baseUrl }
-
-        $remoteVerStr = $null
-        foreach ($u in $urlsToTry) {
-            $parsedVer = Extract-VersionFromText (Fetch-UrlTextContent $u)
-            if (-not [string]::IsNullOrWhiteSpace($parsedVer)) { $remoteVerStr = $parsedVer; break }
-        }
-
-        if (-not [string]::IsNullOrWhiteSpace($remoteVerStr)) {
-            if ([version]$remoteVerStr -gt [version]$global:VersionNumber) {
-                $wasAvail = $global:UpdateAvailable
-                $global:UpdateAvailable = $true; $global:LatestRemoteVersion = $remoteVerStr
-                [ObsidianMenuColors]::IsUpdateAvailable = $true
-                if ($null -ne $global:lnkUpdates) { $global:lnkUpdates.Text = "$(Get-Text 'LinkUpdates') (v$remoteVerStr)" }
-                Set-MenuObsidianTheme $menu
-                if (-not $wasAvail) { $global:LogQueue.Enqueue("[SISTEMA] Nova versao disponivel para download: v$remoteVerStr (atual: v$($global:VersionNumber))") }
-            } else {
-                $global:UpdateAvailable = $false; [ObsidianMenuColors]::IsUpdateAvailable = $false
-                if ($null -ne $global:lnkUpdates) { $global:lnkUpdates.Text = Get-Text "LinkUpdates" }
-                Set-MenuObsidianTheme $menu
-                if (-not $global:VersionCheckDone) { $global:LogQueue.Enqueue("[SISTEMA] Checagem de atualizacao: v$($global:VersionNumber) atualizada (remota: v$remoteVerStr)") }
+        $runspace = [runspacefactory]::CreateRunspace()
+        $runspace.Open()
+        $ps = [powershell]::Create()
+        $ps.Runspace = $runspace
+        [void]$ps.AddScript({
+            param([string[]]$UrlList)
+            $remoteVer = $null
+            foreach ($u in $UrlList) {
+                if ([string]::IsNullOrWhiteSpace($u)) { continue }
+                try {
+                    $wc = New-Object System.Net.WebClient
+                    $wc.Encoding = [System.Text.Encoding]::UTF8
+                    $wc.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0")
+                    $txt = $wc.DownloadString($u)
+                    $wc.Dispose()
+                    if ([string]::IsNullOrWhiteSpace($txt)) { continue }
+                    $searchTarget = $txt
+                    if ($txt -match "(?i)<html|<!doctype") {
+                        if ($txt -match '(?is)<div[^>]*class="[^"]*entry-text[^"]*"[^>]*>(.*?)</div>') {
+                            $searchTarget = $Matches[1] -replace '<[^>]+>', ' '
+                        } elseif ($txt -match '(?is)<article[^>]*>(.*?)</article>') {
+                            $searchTarget = $Matches[1] -replace '<[^>]+>', ' '
+                        } else { continue }
+                    }
+                    if ($searchTarget -match "(?i)\bv?(\d+\.\d+(?:\.\d+)*)\b") {
+                        $remoteVer = $Matches[1]
+                        break
+                    }
+                } catch {}
             }
-            $global:VersionCheckDone = $true
+            return $remoteVer
+        }).AddArgument($urlArray)
+
+        $handle = $ps.BeginInvoke()
+        if ($null -eq $global:UpdateAsyncState) {
+            $global:UpdateAsyncState = [pscustomobject]@{ PS = $null; Handle = $null; RS = $null }
         }
-    } catch {}
+        $global:UpdateAsyncState.PS = $ps
+        $global:UpdateAsyncState.Handle = $handle
+        $global:UpdateAsyncState.RS = $runspace
+    } catch {
+        $global:BgUpdateBusy = $false
+    }
+}
+
+function Complete-MinerUpdateAsyncIfNeeded {
+    try {
+        if ($null -eq $global:UpdateAsyncState -or $null -eq $global:UpdateAsyncState.Handle) { return }
+        if (-not $global:UpdateAsyncState.Handle.IsCompleted) { return }
+        $ps = $global:UpdateAsyncState.PS
+        $handle = $global:UpdateAsyncState.Handle
+        $rs = $global:UpdateAsyncState.RS
+        $global:UpdateAsyncState.PS = $null
+        $global:UpdateAsyncState.Handle = $null
+        $global:UpdateAsyncState.RS = $null
+        $output = $null
+        try { $output = $ps.EndInvoke($handle) } catch {}
+        try { $ps.Dispose() } catch {}
+        try { if ($null -ne $rs) { $rs.Close(); $rs.Dispose() } } catch {}
+        $remoteVer = $null
+        if ($null -ne $output -and $output.Count -gt 0) { $remoteVer = [string]$output[0] }
+        if ([string]::IsNullOrWhiteSpace($remoteVer)) {
+            [void]$global:NetResultQueue.Enqueue([pscustomobject]@{ Kind = "UpdateFail" })
+        } else {
+            [void]$global:NetResultQueue.Enqueue([pscustomobject]@{ Kind = "Update"; RemoteVer = $remoteVer })
+        }
+    } catch {
+        $global:BgUpdateBusy = $false
+    }
 }
 
 function Check-LastSoloBlock {
@@ -1392,14 +1759,21 @@ function Initialize-CpuDetection {
         $bestExe = $global:MinerExeName
 
         if ($cpuName -match "AMD") {
-            if ($cpuName -match "Ryzen.+ ([789]\d{3}|AI\s*[3579]\d{2})") { $bestExe = "cpuminer-avx512-sha-vaes.exe" }
-            elseif ($cpuName -match "Ryzen.+ [56]\d{3}")                 { $bestExe = "cpuminer-avx2-sha-vaes.exe" }
-            elseif ($cpuName -match "Ryzen|EPYC|Threadripper")           { $bestExe = "cpuminer-avx2-sha.exe" }
+            if ($cpuName -match "Ryzen.+ 7\d2\d")                                                                   { $bestExe = "cpuminer-avx2-sha.exe" }
+            elseif ($cpuName -match "Ryzen.+ (7\d3\d|[56]\d{3})")                                                   { $bestExe = "cpuminer-avx2-sha-vaes.exe" }
+            elseif ($cpuName -match "Ryzen.+ ([789]\d{3}|AI\b)")                                                    { $bestExe = "cpuminer-avx512-sha-vaes.exe" }
+            elseif ($cpuName -match "Ryzen|EPYC|Threadripper|Athlon.*(2[0-4]0|3000|3050|3150|7[12]20|Gold|Silver)") { $bestExe = "cpuminer-avx2-sha.exe" }
+            elseif ($cpuName -match "\bFX\b|\bA(4|6|8|10|12)-")                                                     { $bestExe = "cpuminer-avx.exe" }
         } elseif ($cpuName -match "Intel") {
-            if ($cpuName -match "Core.*Ultra|i\d-(1[2-9]|[2-9]\d)\d{3}") { $bestExe = "cpuminer-avx2-sha-vaes.exe" }
-            elseif ($cpuName -match "i\d-11\d{3}")                       { $bestExe = "cpuminer-avx512-sha-vaes.exe" }
-            elseif ($cpuName -match "i\d-(10|[4-9])\d{3}")               { $bestExe = "cpuminer-avx2.exe" }
-            elseif ($cpuName -match "i\d-[23]\d{3}")                     { $bestExe = "cpuminer-avx.exe" }
+            if ($cpuName -match "Xeon") {
+                if ($cpuName -match "E-23\d{2}|W-13\d{2}|W\d?-[23][4-9]\d{2}|(Bronze|Silver|Gold|Platinum|Max)\s*\d[3-9]\d{2}") { $bestExe = "cpuminer-avx512-sha-vaes.exe" }
+                elseif ($cpuName -match "E-2[4-9]\d{2}")                                                                        { $bestExe = "cpuminer-avx2-sha-vaes.exe" }
+                elseif ($cpuName -match "v[3-6]\b|E-2[12]\d{2}|W-(12|21|22|31|32)\d{2}|(Bronze|Silver|Gold|Platinum)\s*\d[12]\d{2}|D-[12]\d{3}") { $bestExe = "cpuminer-avx2.exe" }
+                else                                                                                                            { $bestExe = "cpuminer-avx.exe" }
+            } elseif ($cpuName -match "Core.*(Ultra|\b[3579]\s+(processor\s+)?[1-9]\d{2})|i\d-(1[2-9]|[2-9]\d)\d{3}|\bN(9[57]|100|150|200|250|300|305|350|355)\b") { $bestExe = "cpuminer-avx2-sha-vaes.exe" }
+            elseif ($cpuName -match "i\d-11\d{3}")                                                                  { $bestExe = "cpuminer-avx512-sha-vaes.exe" }
+            elseif ($cpuName -match "i\d-(10|[4-9])\d{3}")                                                          { $bestExe = "cpuminer-avx2.exe" }
+            elseif ($cpuName -match "i\d-[23]\d{3}")                                                                { $bestExe = "cpuminer-avx.exe" }
         }
 
         $testPath = Join-Path $global:BasePath $bestExe
@@ -1422,8 +1796,300 @@ function Test-WalletConfigured {
     return ((-not [string]::IsNullOrWhiteSpace($addr)) -and ($addr -ne "minha_carteira"))
 }
 
-function Save-MinerConfig {
+$global:ConfigTamperDetected = $false
+$global:PreviousSafeWallet   = ""
+$global:PreviousSafePool     = ""
+$global:PreviousSafeNode     = $false
+$global:NextProcessVerifyAt  = (Get-Date).AddHours(6)
+
+function Get-WalletSeal {
+    param([string]$WalletVal, [string]$PoolVal, [bool]$NodeVal)
+    $sha = $null
     try {
+        $raw   = "MinerIsma-Seal-v2.3.0|$($WalletVal.Trim())|$($PoolVal.Trim())|$NodeVal"
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($raw)
+        $sha   = [System.Security.Cryptography.SHA256]::Create()
+        $hash  = $sha.ComputeHash($bytes)
+        return ([System.BitConverter]::ToString($hash) -replace '-', '').ToLower()
+    } catch {
+        return ""
+    } finally {
+        if ($null -ne $sha) { $sha.Dispose() }
+    }
+}
+
+function Format-MaskedWallet {
+    param([string]$RawWallet)
+    if ([string]::IsNullOrWhiteSpace($RawWallet)) { return "---" }
+    $addr = ($RawWallet -replace '\..*?$', '').Trim()
+    if ([string]::IsNullOrWhiteSpace($addr) -or ($addr -eq "minha_carteira")) { return $addr }
+    if ($addr.Length -le 15) { return $addr }
+    return ($addr.Substring(0, 6) + " . . . " + $addr.Substring($addr.Length - 6))
+}
+
+function Update-ConsoleTitleWallet {
+    if ($null -ne $global:logForm -and (-not $global:logForm.IsDisposed)) {
+        $global:logForm.Text = "$($global:ShortVersion) - Console | Carteira: $(Format-MaskedWallet $global:Wallet)$(Get-LoadingSuffix)"
+    }
+}
+
+function Resolve-SafeThreadProfile {
+    param([int]$RequestedThreads)
+    if ($global:ThreadProfiles.Contains($RequestedThreads)) { return $RequestedThreads }
+    $bestKey  = $global:FactoryDefaultThreads
+    $bestDiff = 9999
+    foreach ($k in $global:ThreadProfiles.Keys) {
+        $ki   = [int]$k
+        $diff = [Math]::Abs($ki - $RequestedThreads)
+        if (($diff -lt $bestDiff) -or (($diff -eq $bestDiff) -and ($ki -lt $bestKey))) {
+            $bestDiff = $diff
+            $bestKey  = $ki
+        }
+    }
+    return $bestKey
+}
+
+function Convert-HHMMToMinutes {
+    param([string]$TimeStr)
+    if ([string]::IsNullOrWhiteSpace($TimeStr)) { return -1 }
+    if ($TimeStr.Trim() -match '^([01]?\d|2[0-3]):([0-5]\d)$') {
+        return (([int]$Matches[1] * 60) + [int]$Matches[2])
+    }
+    return -1
+}
+
+function Format-HHMMString {
+    param([string]$TimeStr)
+    $mins = Convert-HHMMToMinutes $TimeStr
+    if ($mins -lt 0) { return $TimeStr.Trim() }
+    $h = [int][Math]::Floor($mins / 60)
+    $m = [int]($mins % 60)
+    return ("{0:D2}:{1:D2}" -f $h, $m)
+}
+
+function Get-SlotDurationMinutes {
+    param([int]$StartMin, [int]$EndMin)
+    if (($StartMin -lt 0) -or ($EndMin -lt 0) -or ($StartMin -eq $EndMin)) { return 0 }
+    if ($EndMin -gt $StartMin) { return ($EndMin - $StartMin) }
+    return ((1440 - $StartMin) + $EndMin)
+}
+
+function Get-DefaultTimerSlots {
+    $keysSorted = @($global:ThreadProfiles.Keys | ForEach-Object { [int]$_ } | Sort-Object)
+    $lowTh  = if ($keysSorted.Count -gt 0) { [string]$keysSorted[0] } else { [string]$global:FactoryDefaultThreads }
+    $defTh  = [string]$global:FactoryDefaultThreads
+    $highTh = if ($keysSorted.Count -gt 0) { [string]$keysSorted[$keysSorted.Count - 1] } else { [string]$global:MaxProfileThreads }
+    return @(
+        [ordered]@{ Enabled = $false; Name = ""; Start = "08:00"; End = "18:00"; Days = "0111110"; Action = $lowTh  },
+        [ordered]@{ Enabled = $false; Name = ""; Start = "23:00"; End = "07:00"; Days = "1111111"; Action = $highTh },
+        [ordered]@{ Enabled = $false; Name = ""; Start = "19:00"; End = "22:00"; Days = "1111111"; Action = "PAUSE" },
+        [ordered]@{ Enabled = $false; Name = ""; Start = "12:00"; End = "14:00"; Days = "1000001"; Action = $defTh  },
+        [ordered]@{ Enabled = $false; Name = ""; Start = "14:00"; End = "18:00"; Days = "1000001"; Action = $defTh  }
+    )
+}
+
+function Normalize-TimerAction {
+    param([string]$RawAction)
+    if ([string]::IsNullOrWhiteSpace($RawAction)) { return [string]$global:FactoryDefaultThreads }
+    $up = $RawAction.Trim().ToUpper()
+    if ($up -in @("PAUSE", "HARD")) { return $up }
+    $parsed = 0
+    if ([int]::TryParse($up, [ref]$parsed) -and ($parsed -gt 0)) {
+        return [string](Resolve-SafeThreadProfile $parsed)
+    }
+    return [string]$global:FactoryDefaultThreads
+}
+
+function Initialize-TimerConfig {
+    $global:TimerBaseAction = Normalize-TimerAction $global:TimerBaseAction
+    $defaults = Get-DefaultTimerSlots
+    $result   = @()
+    for ($i = 0; $i -lt 5; $i++) {
+        $def = $defaults[$i]
+        $src = if (($null -ne $global:LoadedTimerSlots) -and ($i -lt $global:LoadedTimerSlots.Count)) { $global:LoadedTimerSlots[$i] } else { $null }
+        if ($null -ne $src) {
+            $daysStr = if (([string]$src.Days) -match '^[01]{7}$') { [string]$src.Days } else { [string]$def.Days }
+            $sStr    = if ((Convert-HHMMToMinutes ([string]$src.Start)) -ge 0) { Format-HHMMString ([string]$src.Start) } else { [string]$def.Start }
+            $eStr    = if ((Convert-HHMMToMinutes ([string]$src.End)) -ge 0)   { Format-HHMMString ([string]$src.End) }   else { [string]$def.End }
+            $nStr    = if ($null -ne $src.Name) { ([string]$src.Name).Trim() } else { "" }
+            $result += [ordered]@{
+                Enabled = [bool]$src.Enabled
+                Name    = $nStr
+                Start   = $sStr
+                End     = $eStr
+                Days    = $daysStr
+                Action  = (Normalize-TimerAction ([string]$src.Action))
+            }
+        } else {
+            $result += $def
+        }
+    }
+    $global:TimerSlots = $result
+}
+
+function Format-TimerActionDisplay {
+    param([string]$ActionCode)
+    $up = ([string]$ActionCode).Trim().ToUpper()
+    if ($up -eq "PAUSE") { return (Get-Text "TmrActPause") }
+    if ($up -eq "HARD")  { return (Get-Text "TmrActHard") }
+    return "$up Threads"
+}
+
+function Format-TimerDaysSummary {
+    param([string]$DaysBits)
+    if ($DaysBits -eq "1111111") { return (Get-Text "TmrAllDays") }
+    $names = (Get-Text "TmrDaysNames") -split ','
+    $picked = @()
+    for ($d = 0; $d -lt 7; $d++) {
+        if (($d -lt $DaysBits.Length) -and ($DaysBits[$d] -eq '1') -and ($d -lt $names.Count)) {
+            $picked += $names[$d]
+        }
+    }
+    if ($picked.Count -eq 0) { return "---" }
+    return ($picked -join ", ")
+}
+
+function Test-HardProfileAvailable {
+    if (-not [string]::IsNullOrWhiteSpace($global:SavedHardExtraArgs)) { return $true }
+    if ($global:UseHardMode -and ($global:ExtraArgs -match '(?:^|\s)(?:-t|--threads)\b')) { return $true }
+    return $false
+}
+
+function Test-TimerSlotsValidation {
+    param([bool]$IsEnabled, [string]$BaseAction, [array]$Slots)
+    if (-not $IsEnabled) { return @{ Valid = $true; Error = "" } }
+
+    if (($BaseAction -eq "HARD") -and (-not (Test-HardProfileAvailable))) {
+        return @{ Valid = $false; Error = (Get-Text "TmrErrNoHard") }
+    }
+
+    $intervalsBySlot = @{}
+    for ($i = 0; $i -lt $Slots.Count; $i++) {
+        $s = $Slots[$i]
+        $slotNum = $i + 1
+        if (-not [bool]$s.Enabled) { continue }
+
+        $sMin = Convert-HHMMToMinutes ([string]$s.Start)
+        $eMin = Convert-HHMMToMinutes ([string]$s.End)
+        if (($sMin -lt 0) -or ($eMin -lt 0)) {
+            return @{ Valid = $false; Error = ((Get-Text "TmrErrTime") -f $slotNum) }
+        }
+        $dur = Get-SlotDurationMinutes $sMin $eMin
+        if ($dur -lt 60) {
+            return @{ Valid = $false; Error = ((Get-Text "TmrErrMinDur") -f $slotNum) }
+        }
+        $daysStr = [string]$s.Days
+        if ($daysStr -notmatch '1') {
+            return @{ Valid = $false; Error = ((Get-Text "TmrErrNoDays") -f $slotNum) }
+        }
+        if (([string]$s.Action -eq "HARD") -and (-not (Test-HardProfileAvailable))) {
+            return @{ Valid = $false; Error = (Get-Text "TmrErrNoHard") }
+        }
+
+        $slotIv = New-Object System.Collections.Generic.List[object]
+        for ($d = 0; $d -lt 7; $d++) {
+            if ($daysStr[$d] -eq '1') {
+                $wStart = ($d * 1440) + $sMin
+                $wEnd   = $wStart + $dur
+                if ($wEnd -le 10080) {
+                    $slotIv.Add([pscustomobject]@{ S = $wStart; E = $wEnd })
+                } else {
+                    $slotIv.Add([pscustomobject]@{ S = $wStart; E = 10080 })
+                    $slotIv.Add([pscustomobject]@{ S = 0; E = ($wEnd - 10080) })
+                }
+            }
+        }
+        $intervalsBySlot[$slotNum] = $slotIv
+    }
+
+    $activeNums = @($intervalsBySlot.Keys | Sort-Object)
+    for ($a = 0; $a -lt $activeNums.Count; $a++) {
+        for ($b = $a + 1; $b -lt $activeNums.Count; $b++) {
+            $nA = $activeNums[$a]; $nB = $activeNums[$b]
+            foreach ($ivA in $intervalsBySlot[$nA]) {
+                foreach ($ivB in $intervalsBySlot[$nB]) {
+                    if (($ivA.S -lt $ivB.E) -and ($ivB.S -lt $ivA.E)) {
+                        return @{ Valid = $false; Error = ((Get-Text "TmrErrOverlap") -f $nA, $nB) }
+                    }
+                }
+            }
+        }
+    }
+    return @{ Valid = $true; Error = "" }
+}
+
+function Build-TimerSummaryText {
+    param([bool]$IsEnabled, [string]$BaseAction, [array]$Slots)
+    $nl    = [Environment]::NewLine
+    $lines = New-Object System.Collections.Generic.List[string]
+    if (-not $IsEnabled) {
+        $lines.Add((Get-Text "TmrPreviewOff"))
+    }
+    $lines.Add("$(Get-Text 'TmrBaseTag') ($(Get-Text 'TmrOtherHours')): $(Format-TimerActionDisplay $BaseAction)")
+    $slotWord = Get-Text "TmrSlotWord"
+    for ($i = 0; $i -lt $Slots.Count; $i++) {
+        $s = $Slots[$i]
+        if (-not [bool]$s.Enabled) { continue }
+        $nTag = if (-not [string]::IsNullOrWhiteSpace([string]$s.Name)) { " [$(([string]$s.Name).Trim())]" } else { "" }
+        $dSum = Format-TimerDaysSummary ([string]$s.Days)
+        $aSum = Format-TimerActionDisplay ([string]$s.Action)
+        $lines.Add("$slotWord $($i + 1)$nTag`: $dSum | $($s.Start) - $($s.End) -> $aSum")
+    }
+    return ($lines -join $nl)
+}
+
+function Get-ActiveTimerSlot {
+    param([datetime]$Now = (Get-Date))
+    $curDay  = [int]$Now.DayOfWeek
+    $prevDay = ($curDay + 6) % 7
+    $curMin  = ($Now.Hour * 60) + $Now.Minute
+    $slotW   = Get-Text "TmrSlotWord"
+
+    for ($i = 0; $i -lt $global:TimerSlots.Count; $i++) {
+        $s = $global:TimerSlots[$i]
+        if (-not [bool]$s.Enabled) { continue }
+        $sMin = Convert-HHMMToMinutes ([string]$s.Start)
+        $eMin = Convert-HHMMToMinutes ([string]$s.End)
+        if (($sMin -lt 0) -or ($eMin -lt 0) -or ($sMin -eq $eMin)) { continue }
+        $daysStr = [string]$s.Days
+        if ($daysStr.Length -ne 7) { continue }
+
+        $matched = $false
+        if ($eMin -gt $sMin) {
+            if (($daysStr[$curDay] -eq '1') -and ($curMin -ge $sMin) -and ($curMin -lt $eMin)) { $matched = $true }
+        } else {
+            if (($daysStr[$curDay] -eq '1') -and ($curMin -ge $sMin)) { $matched = $true }
+            elseif (($daysStr[$prevDay] -eq '1') -and ($curMin -lt $eMin)) { $matched = $true }
+        }
+        if ($matched) {
+            $nTag = if (-not [string]::IsNullOrWhiteSpace([string]$s.Name)) { " ($(([string]$s.Name).Trim()))" } else { "" }
+            $act  = Normalize-TimerAction ([string]$s.Action)
+            return @{
+                Id         = "SLOT_$($i + 1)"
+                Label      = "$slotW $($i + 1)$nTag"
+                Action     = $act
+                ActionDesc = (Format-TimerActionDisplay $act)
+                EndTime    = [string]$s.End
+            }
+        }
+    }
+
+    $baseAct = Normalize-TimerAction $global:TimerBaseAction
+    return @{
+        Id         = "BASE"
+        Label      = (Get-Text "TmrBaseTag")
+        Action     = $baseAct
+        ActionDesc = (Format-TimerActionDisplay $baseAct)
+        EndTime    = ""
+    }
+}
+
+Initialize-TimerConfig
+
+function Save-MinerConfig {
+    if ($global:ConfigTamperDetected) { return }
+    try {
+        $sealHex = Get-WalletSeal $global:Wallet $global:PoolUrl $global:UseLocalNode
         $jsonOut = @{
             LastThreads         = $global:CurrentThreads
             Wallet              = $global:Wallet
@@ -1446,11 +2112,92 @@ function Save-MinerConfig {
             LastSoloBlockTime   = $global:LastSoloBlockTime
             LastSoloBlockPool   = $global:LastSoloBlockPool
             LastSoloBlockReward = $global:LastSoloBlockReward
-        } | ConvertTo-Json
+            WalletSeal          = $sealHex
+            TimerEnabled        = $global:TimerEnabled
+            TimerBaseAction     = $global:TimerBaseAction
+            TimerSlots          = $global:TimerSlots
+        } | ConvertTo-Json -Depth 5
         $jsonOut | Out-File -FilePath $global:ConfigFile -Encoding utf8
         $jsonOut | Out-File -FilePath $global:BackupConfigFile -Encoding utf8
     } catch {}
 }
+
+function Test-ConfigIntegrity {
+    if (-not (Test-WalletConfigured)) { return }
+
+    $backupWallet = ""
+    $backupPool   = ""
+    $backupNode   = $false
+    $backupSeal   = ""
+    if (Test-Path -LiteralPath $global:BackupConfigFile) {
+        try {
+            $bCfg = Get-Content -LiteralPath $global:BackupConfigFile -Raw | ConvertFrom-Json
+            if (-not [string]::IsNullOrWhiteSpace([string]$bCfg.Wallet))     { $backupWallet = [string]$bCfg.Wallet }
+            if (-not [string]::IsNullOrWhiteSpace([string]$bCfg.PoolUrl))    { $backupPool   = [string]$bCfg.PoolUrl }
+            if ($null -ne $bCfg.UseLocalNode)                                { $backupNode   = [bool]$bCfg.UseLocalNode }
+            if (-not [string]::IsNullOrWhiteSpace([string]$bCfg.WalletSeal)) { $backupSeal   = ([string]$bCfg.WalletSeal).Trim().ToLower() }
+        } catch {}
+    }
+
+    $expectedSeal = Get-WalletSeal $global:Wallet $global:PoolUrl $global:UseLocalNode
+    $loadedSeal   = $global:LoadedWalletSeal.Trim().ToLower()
+
+    if (-not [string]::IsNullOrWhiteSpace($loadedSeal)) {
+        if ($expectedSeal -ne $loadedSeal) {
+            $global:ConfigTamperDetected = $true
+            if (-not [string]::IsNullOrWhiteSpace($backupWallet)) {
+                $bCheck = Get-WalletSeal $backupWallet $backupPool $backupNode
+                if (([string]::IsNullOrWhiteSpace($backupSeal)) -or ($bCheck -eq $backupSeal)) {
+                    $global:PreviousSafeWallet = $backupWallet
+                    if (-not [string]::IsNullOrWhiteSpace($backupPool)) { $global:PreviousSafePool = $backupPool }
+                    $global:PreviousSafeNode = $backupNode
+                }
+            }
+        } else {
+            $global:PreviousSafeWallet = $global:Wallet
+            $global:PreviousSafePool   = $global:PoolUrl
+            $global:PreviousSafeNode   = $global:UseLocalNode
+            try { Copy-Item -LiteralPath $global:ConfigFile -Destination $global:BackupConfigFile -Force -ErrorAction SilentlyContinue } catch {}
+        }
+    } elseif (-not [string]::IsNullOrWhiteSpace($backupSeal)) {
+        $global:ConfigTamperDetected = $true
+        $bCheck = Get-WalletSeal $backupWallet $backupPool $backupNode
+        if ((-not [string]::IsNullOrWhiteSpace($backupWallet)) -and ($bCheck -eq $backupSeal)) {
+            $global:PreviousSafeWallet = $backupWallet
+            if (-not [string]::IsNullOrWhiteSpace($backupPool)) { $global:PreviousSafePool = $backupPool }
+            $global:PreviousSafeNode = $backupNode
+        }
+    } else {
+        # Primeira execucao na v2.3.0 (migracao da v2.2.2): gera o selo automaticamente agora
+        $global:PreviousSafeWallet = $global:Wallet
+        $global:PreviousSafePool   = $global:PoolUrl
+        $global:PreviousSafeNode   = $global:UseLocalNode
+        Save-MinerConfig
+    }
+}
+
+function Invoke-VerifyMinerProcessIntegrity {
+    if ($global:IsPaused -or $global:ConfigTamperDetected) { return }
+    if (-not (Test-WalletConfigured)) { return }
+    if ($null -eq $global:CurrentProc) { return }
+    try {
+        if ($global:CurrentProc.HasExited) { return }
+        $procId  = [int]$global:CurrentProc.Id
+        $wmiProc = Get-CimInstance Win32_Process -Filter "ProcessId = $procId" -ErrorAction SilentlyContinue
+        if ($null -ne $wmiProc -and (-not [string]::IsNullOrWhiteSpace($wmiProc.CommandLine))) {
+            $cmdLine        = [string]$wmiProc.CommandLine
+            $expectedTarget = if ($global:UseLocalNode) { $global:NodeRpcUrl.Trim() } else { $global:PoolUrl.Trim() }
+            $expectedWallet = if ($global:UseLocalNode) { ($global:Wallet -replace '\..*?$', '').Trim() } else { $global:Wallet.Trim() }
+            if (($cmdLine -notlike "*$expectedWallet*") -or ($cmdLine -notlike "*$expectedTarget*")) {
+                $global:LogQueue.Enqueue("[SISTEMA] ALERTA DE INTEGRIDADE: Processo cpuminer divergente detectado. Reaplicando configuracao oficial.")
+                Start-MinerTask $global:CurrentThreads
+            }
+        }
+    } catch {}
+}
+
+# Executa a validacao de integridade uma unica vez com todas as funcoes ja carregadas
+Test-ConfigIntegrity
 
 function Get-Affinity {
     param([int]$Threads)
@@ -1667,6 +2414,7 @@ function Show-SupportDialog {
 
 function Show-Tutorial {
     if (-not (Test-Path $global:TutorialFile)) {
+        try { if ($null -ne $menu -and $menu.Visible) { $menu.Close(); [System.Windows.Forms.Application]::DoEvents() } } catch {}
         [System.Windows.Forms.MessageBox]::Show("O arquivo '$($global:TutorialFileName)' ainda nao foi colocado na pasta 'resources'.", "$($global:ShortVersion) - Tutorial", 0, 64) | Out-Null
         return
     }
@@ -1746,22 +2494,33 @@ function Show-WalletConfig {
         if ($global:walletForm.WindowState -eq "Minimized") { $global:walletForm.WindowState = "Normal" }
         $global:walletForm.Activate(); return
     }
+    $script:wal_tamperRestored = $false
+    $script:wal_yOff = if ($global:ConfigTamperDetected) { 44 } else { 0 }
+    $winH            = if ($global:ConfigTamperDetected) { 446 } else { 402 }
+
     $global:walletForm = New-Object System.Windows.Forms.Form
-    $global:walletForm.Text = "$($global:ShortVersion) - $(Get-Text 'WalletWinTitle')"
-    $global:walletForm.Size = New-Object System.Drawing.Size(580, 380); $global:walletForm.StartPosition = "CenterScreen"
+    $global:walletForm.Text = "$($global:ShortVersion) - $(Get-Text 'WalletWinTitle')$(Get-LoadingSuffix)"
+    $global:walletForm.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
+    $global:walletForm.Size = New-Object System.Drawing.Size(630, $winH); $global:walletForm.StartPosition = "CenterScreen"
     $global:walletForm.BackColor = Get-WindowBgColor; $global:walletForm.FormBorderStyle = "FixedSingle"; $global:walletForm.MaximizeBox = $false
     $global:walletForm.ShowIcon = $true; $global:walletForm.ShowInTaskbar = $true; $global:walletForm.Icon = $global:AppIcon
 
-    $fHdr  = New-Object System.Drawing.Font("Segoe UI", 14, [System.Drawing.FontStyle]::Bold)
-    $fLbl  = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Regular)
-    $fWrn1 = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
-    $fWrn2 = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Regular)
+    $fHdr   = New-Object System.Drawing.Font("Segoe UI", 13.5, [System.Drawing.FontStyle]::Bold)
+    $fLbl   = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Regular)
+    $fWrn1  = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
+    $fWrn2  = New-Object System.Drawing.Font("Segoe UI", 9.75, [System.Drawing.FontStyle]::Regular)
+    $fAlert = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
 
-    $script:wal_lblHeader = New-UiLabel (Get-Text "WalletHeader") 20 20 0 0 $fHdr (Get-AccentOrangeColor)
-    $script:wal_lblWallet = New-UiLabel (Get-Text "WalletLblAddr") 20 62 0 0 $fLbl (Get-PrimaryTextColor)
-    $script:wal_lblWorker = New-UiLabel (Get-Text "WalletLblWorker") 20 130 0 0 $fLbl (Get-PrimaryTextColor)
-    $script:wal_lblWarn1  = New-UiLabel (Get-Text "WalletWarn1") 20 205 0 0 $fWrn1 (Get-AccentOrangeColor)
-    $script:wal_lblWarn2  = New-UiLabel (Get-Text "WalletWarn2") 20 230 0 0 $fWrn2 (Get-SecondaryTextColor)
+    $script:wal_lblTamper = $null
+    if ($global:ConfigTamperDetected) {
+        $script:wal_lblTamper = New-UiLabel (Get-Text "CfgTamperAlert") 22 8 570 38 $fAlert (Get-DangerTextColor)
+    }
+
+    $script:wal_lblHeader = New-UiLabel (Get-Text "WalletHeader") 22 (18 + $script:wal_yOff) 0 0 $fHdr (Get-AccentOrangeColor)
+    $script:wal_lblWallet = New-UiLabel (Get-Text "WalletLblAddr") 22 (58 + $script:wal_yOff) 0 0 $fLbl (Get-PrimaryTextColor)
+    $script:wal_lblWorker = New-UiLabel (Get-Text "WalletLblWorker") 22 (134 + $script:wal_yOff) 0 0 $fLbl (Get-PrimaryTextColor)
+    $script:wal_lblWarn1  = New-UiLabel (Get-Text "WalletWarn1") 22 (216 + $script:wal_yOff) 0 0 $fWrn1 (Get-AccentOrangeColor)
+    $script:wal_lblWarn2  = New-UiLabel (Get-Text "WalletWarn2") 22 (242 + $script:wal_yOff) 0 0 $fWrn2 (Get-SecondaryTextColor)
 
     $currentAddr = ($global:Wallet -replace '\..*?$', '').Trim()
     if ($currentAddr -eq "minha_carteira") { $currentAddr = "" }
@@ -1769,13 +2528,13 @@ function Show-WalletConfig {
 
     $script:wal_txtWallet = New-Object System.Windows.Forms.TextBox
     $script:wal_txtWallet.Text = $currentAddr; $script:wal_txtWallet.BorderStyle = "None"
-    $script:wal_txtWallet.Location = New-Object System.Drawing.Point(25, 95); $script:wal_txtWallet.Size = New-Object System.Drawing.Size(400, 19)
+    $script:wal_txtWallet.Location = New-Object System.Drawing.Point(28, (93 + $script:wal_yOff)); $script:wal_txtWallet.Size = New-Object System.Drawing.Size(556, 20)
     $script:wal_txtWallet.BackColor = Get-VisorBgColor; $script:wal_txtWallet.ForeColor = Get-GoldTextColor
     $script:wal_txtWallet.Font = New-Object System.Drawing.Font("Consolas", 11)
 
     $script:wal_txtWorker = New-Object System.Windows.Forms.TextBox
     $script:wal_txtWorker.Text = $currentWorker; $script:wal_txtWorker.BorderStyle = "None"
-    $script:wal_txtWorker.Location = New-Object System.Drawing.Point(25, 163); $script:wal_txtWorker.Size = New-Object System.Drawing.Size(110, 19)
+    $script:wal_txtWorker.Location = New-Object System.Drawing.Point(28, (169 + $script:wal_yOff)); $script:wal_txtWorker.Size = New-Object System.Drawing.Size(180, 20)
     $script:wal_txtWorker.BackColor = Get-VisorBgColor; $script:wal_txtWorker.ForeColor = Get-CyanTextColor
     $script:wal_txtWorker.Font = New-Object System.Drawing.Font("Consolas", 11)
 
@@ -1783,13 +2542,14 @@ function Show-WalletConfig {
         param($s, $e)
         $bFill = New-Object System.Drawing.SolidBrush((Get-VisorBgColor))
         $pBronze = New-Object System.Drawing.Pen($global:ColorBronzeBorder, 1)
-        $e.Graphics.FillRectangle($bFill, 20, 90, 410, 28); $e.Graphics.DrawRectangle($pBronze, 20, 90, 409, 27)
-        $e.Graphics.FillRectangle($bFill, 20, 158, 120, 28); $e.Graphics.DrawRectangle($pBronze, 20, 158, 119, 27)
+        $e.Graphics.FillRectangle($bFill, 22, (86 + $script:wal_yOff), 570, 32);  $e.Graphics.DrawRectangle($pBronze, 22, (86 + $script:wal_yOff), 569, 31)
+        $e.Graphics.FillRectangle($bFill, 22, (162 + $script:wal_yOff), 192, 32); $e.Graphics.DrawRectangle($pBronze, 22, (162 + $script:wal_yOff), 191, 31)
         $bFill.Dispose(); $pBronze.Dispose()
     })
 
+    $btnY = 290 + $script:wal_yOff
     $script:wal_btnSave = New-Object System.Windows.Forms.Button
-    $script:wal_btnSave.Text = Get-Text "BtnSave"; $script:wal_btnSave.Location = New-Object System.Drawing.Point(20, 275); $script:wal_btnSave.Size = New-Object System.Drawing.Size(140, 40)
+    $script:wal_btnSave.Text = Get-Text "BtnSave"; $script:wal_btnSave.Location = New-Object System.Drawing.Point(22, $btnY); $script:wal_btnSave.Size = New-Object System.Drawing.Size(150, 40)
     $script:wal_btnSave.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
     Set-ObsidianButtonStyle $script:wal_btnSave $false
     $script:wal_btnSave.Add_Click({
@@ -1803,35 +2563,104 @@ function Show-WalletConfig {
             [System.Windows.Forms.MessageBox]::Show(((Get-Text "WalletInvalid1") + $nl + $nl + (Get-Text "WalletInvalid2")), "$($global:ShortVersion)", 0, 16) | Out-Null; return
         }
         if ([string]::IsNullOrWhiteSpace($newWrk)) { $newWrk = "WORKER" }
-        $global:Wallet = "$newAddr.$newWrk"; Save-MinerConfig
+        $global:Wallet               = "$newAddr.$newWrk"
+        $global:ConfigTamperDetected = $false
+        $global:PreviousSafeWallet   = $global:Wallet
+        $global:PreviousSafePool     = $global:PoolUrl
+        $global:PreviousSafeNode     = $global:UseLocalNode
+        Save-MinerConfig
+        Update-ConsoleTitleWallet
         $global:LogQueue.Enqueue("[SISTEMA] Carteira atualizada: $($global:Wallet)")
-        if ($global:IsPaused) { $global:itemPause.Text = Get-Text "MenuPause"; $global:IsPaused = $false; $global:PauseResumeAt = $null }
-        if ($global:PulseMode -ne "") { $global:PulseNextSwitch = (Get-Date).AddMinutes($global:PulseActiveMins) }
-        $global:notifyIcon.Text = "$($global:ShortVersion)" + [Environment]::NewLine + "$($global:CurrentThreads) Threads | $(Get-Text 'TrayCalculating')"
-        Start-MinerTask $global:CurrentThreads
+        if ($global:TimerEnabled) {
+            $global:LastTimerCheckMinute = (Get-Date).ToString("yyyyMMddHHmm")
+            Invoke-ApplyTimerSchedule -Force $true
+        } else {
+            if ($global:IsPaused) { $global:itemPause.Text = Get-Text "MenuPause"; $global:IsPaused = $false; $global:PauseResumeAt = $null }
+            if ($global:PulseMode -ne "") { $global:PulseNextSwitch = (Get-Date).AddMinutes($global:PulseActiveMins) }
+            $global:notifyIcon.Text = "$($global:ShortVersion)" + [Environment]::NewLine + "$($global:CurrentThreads) Threads | $(Get-Text 'TrayCalculating')"
+            Start-MinerTask $global:CurrentThreads
+        }
         $global:walletForm.Close()
     })
 
     $script:wal_btnCreate = New-Object System.Windows.Forms.Button
-    $script:wal_btnCreate.Text = Get-Text "BtnCreateWallet"; $script:wal_btnCreate.Location = New-Object System.Drawing.Point(210, 275); $script:wal_btnCreate.Size = New-Object System.Drawing.Size(140, 40)
+    $script:wal_btnCreate.Text = Get-Text "BtnCreateWallet"; $script:wal_btnCreate.Location = New-Object System.Drawing.Point(232, $btnY); $script:wal_btnCreate.Size = New-Object System.Drawing.Size(150, 40)
     $script:wal_btnCreate.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
     Set-ObsidianButtonStyle $script:wal_btnCreate $true; $script:wal_btnCreate.Add_Click({ Start-Process $global:UrlBlueWallet })
 
+    $closeText     = if ($global:ConfigTamperDetected) { Get-Text "BtnCancelRestore" } else { Get-Text "BtnClose" }
+    $closeW        = if ($global:ConfigTamperDetected) { 174 } else { 150 }
+    $closeX        = if ($global:ConfigTamperDetected) { 418 } else { 442 }
+    $closeFontSize = if ($global:ConfigTamperDetected) { 9.5 } else { 10 }
+
     $script:wal_btnClose = New-Object System.Windows.Forms.Button
-    $script:wal_btnClose.Text = Get-Text "BtnClose"; $script:wal_btnClose.Location = New-Object System.Drawing.Point(400, 275); $script:wal_btnClose.Size = New-Object System.Drawing.Size(140, 40)
-    $script:wal_btnClose.Font = New-Object System.Drawing.Font("Segoe UI", 10)
-    Set-ObsidianButtonStyle $script:wal_btnClose $false; $script:wal_btnClose.Add_Click({ $global:walletForm.Close() })
+    $script:wal_btnClose.Text = $closeText; $script:wal_btnClose.Location = New-Object System.Drawing.Point($closeX, $btnY); $script:wal_btnClose.Size = New-Object System.Drawing.Size($closeW, 40)
+    $script:wal_btnClose.Font = New-Object System.Drawing.Font("Segoe UI", $closeFontSize, $(if ($global:ConfigTamperDetected) { [System.Drawing.FontStyle]::Bold } else { [System.Drawing.FontStyle]::Regular }))
+    Set-ObsidianButtonStyle $script:wal_btnClose $false
+    if ($global:ConfigTamperDetected) { $script:wal_btnClose.ForeColor = Get-DangerTextColor }
+    $script:wal_btnClose.Add_Click({
+        if ($global:ConfigTamperDetected) {
+            if (-not [string]::IsNullOrWhiteSpace($global:PreviousSafeWallet)) {
+                $global:Wallet = $global:PreviousSafeWallet
+                if (-not [string]::IsNullOrWhiteSpace($global:PreviousSafePool)) { $global:PoolUrl = $global:PreviousSafePool }
+                $global:UseLocalNode = $global:PreviousSafeNode
+            }
+            $global:ConfigTamperDetected = $false
+            $script:wal_tamperRestored   = $true
+            Save-MinerConfig
+            Update-ConsoleTitleWallet
+
+            $restoredAddr = ($global:Wallet -replace '\..*?$', '').Trim()
+            $restoredWrk  = if ($global:Wallet -match '\.(.+)$') { ($Matches[1]).Trim() } else { "WORKER" }
+            $script:wal_txtWallet.Text = $restoredAddr
+            $script:wal_txtWorker.Text = $restoredWrk
+            $script:wal_txtWallet.SelectionLength = 0
+            $script:wal_txtWorker.SelectionLength = 0
+
+            if ($null -ne $script:wal_lblTamper) {
+                $script:wal_lblTamper.ForeColor = Get-GreenTextColor
+                $script:wal_lblTamper.Text = "$(Get-Text 'CfgRestoredPref')$restoredAddr$(Get-Text 'CfgRestoredSuf')"
+            }
+
+            $script:wal_btnClose.Text     = Get-Text "BtnClose"
+            $script:wal_btnClose.Location = New-Object System.Drawing.Point(442, (290 + $script:wal_yOff))
+            $script:wal_btnClose.Size     = New-Object System.Drawing.Size(150, 40)
+            $script:wal_btnClose.Font     = New-Object System.Drawing.Font("Segoe UI", 10)
+            Set-ObsidianButtonStyle $script:wal_btnClose $false
+            $script:wal_btnClose.Focus() | Out-Null
+
+            $global:LogQueue.Enqueue("[SISTEMA] Alteracao externa cancelada; endereco restaurado: $restoredAddr")
+            if (Test-WalletConfigured) {
+                if ($global:TimerEnabled) {
+                    $global:LastTimerCheckMinute = (Get-Date).ToString("yyyyMMddHHmm")
+                    Invoke-ApplyTimerSchedule -Force $true
+                } else {
+                    if ($global:IsPaused) { $global:itemPause.Text = Get-Text "MenuPause"; $global:IsPaused = $false; $global:PauseResumeAt = $null }
+                    if ($global:PulseMode -ne "") { $global:PulseNextSwitch = (Get-Date).AddMinutes($global:PulseActiveMins) }
+                    $global:notifyIcon.Text = "$($global:ShortVersion)" + [Environment]::NewLine + "$($global:CurrentThreads) Threads | $(Get-Text 'TrayCalculating')"
+                    Start-MinerTask $global:CurrentThreads
+                }
+            }
+            return
+        }
+        $global:walletForm.Close()
+    })
 
     $global:walletForm.Tag = {
+        if ($null -ne $script:wal_lblTamper) {
+            $script:wal_lblTamper.ForeColor = if ($script:wal_tamperRestored) { Get-GreenTextColor } else { Get-DangerTextColor }
+        }
         $script:wal_lblHeader.ForeColor = Get-AccentOrangeColor; $script:wal_lblWarn1.ForeColor = Get-AccentOrangeColor
         $script:wal_lblWallet.ForeColor = Get-PrimaryTextColor;  $script:wal_lblWorker.ForeColor = Get-PrimaryTextColor
         $script:wal_lblWarn2.ForeColor  = Get-SecondaryTextColor
         $script:wal_txtWallet.BackColor = Get-VisorBgColor; $script:wal_txtWallet.ForeColor = Get-GoldTextColor
         $script:wal_txtWorker.BackColor = Get-VisorBgColor; $script:wal_txtWorker.ForeColor = Get-CyanTextColor
         Set-ObsidianButtonStyle $script:wal_btnSave $false; Set-ObsidianButtonStyle $script:wal_btnCreate $true; Set-ObsidianButtonStyle $script:wal_btnClose $false
+        if ($global:ConfigTamperDetected) { $script:wal_btnClose.ForeColor = Get-DangerTextColor }
     }
 
     $global:walletForm.Add_FormClosed({ $global:walletForm = $null })
+    if ($null -ne $script:wal_lblTamper) { $global:walletForm.Controls.Add($script:wal_lblTamper) }
     $global:walletForm.Controls.AddRange(@($script:wal_lblHeader, $script:wal_lblWallet, $script:wal_txtWallet, $script:wal_lblWorker, $script:wal_txtWorker, $script:wal_lblWarn1, $script:wal_lblWarn2, $script:wal_btnSave, $script:wal_btnCreate, $script:wal_btnClose))
     $global:walletForm.ActiveControl = $script:wal_btnSave
     $global:walletForm.Add_Shown({
@@ -1843,45 +2672,742 @@ function Show-WalletConfig {
     $global:walletForm.Show()
 }
 
+function Show-TimerConfig {
+    if ($null -ne $global:timerForm -and (-not $global:timerForm.IsDisposed)) {
+        if ($global:timerForm.WindowState -eq "Minimized") { $global:timerForm.WindowState = "Normal" }
+        $global:timerForm.Activate(); return
+    }
+
+    $global:timerForm = New-Object System.Windows.Forms.Form
+    $global:timerForm.Text = "$($global:ShortVersion) - $(Get-Text 'TmrWinTitle')"
+    $global:timerForm.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
+    $global:timerForm.Size = New-Object System.Drawing.Size(816, 655); $global:timerForm.StartPosition = "CenterScreen"
+    $global:timerForm.BackColor = Get-WindowBgColor; $global:timerForm.FormBorderStyle = "FixedSingle"; $global:timerForm.MaximizeBox = $false
+    $global:timerForm.ShowIcon = $true; $global:timerForm.ShowInTaskbar = $true; $global:timerForm.Icon = $global:AppIcon
+
+    $script:tmr_canvas = New-Object System.Windows.Forms.Panel
+    $script:tmr_canvas.Dock = "Fill"
+    $script:tmr_canvas.BackColor = Get-WindowBgColor
+
+    $script:tmr_actionCodes  = New-Object System.Collections.Generic.List[string]
+    $script:tmr_actionLabels = New-Object System.Collections.Generic.List[string]
+    $script:tmr_actionCodes.Add("PAUSE"); $script:tmr_actionLabels.Add((Get-Text "TmrActPause"))
+    foreach ($k in ($global:ThreadProfiles.Keys | ForEach-Object { [int]$_ } | Sort-Object)) {
+        $script:tmr_actionCodes.Add([string]$k)
+        $script:tmr_actionLabels.Add("$k Threads")
+    }
+    $script:tmr_actionCodes.Add("HARD"); $script:tmr_actionLabels.Add((Get-Text "TmrActHard"))
+
+    $script:tmr_getActionIndex = {
+        param([string]$Code)
+        $norm = Normalize-TimerAction $Code
+        for ($idx = 0; $idx -lt $script:tmr_actionCodes.Count; $idx++) {
+            if ($script:tmr_actionCodes[$idx] -eq $norm) { return $idx }
+        }
+        return 1
+    }
+
+    $isLight = ($global:Theme -eq "Light")
+    $cardBg  = Get-CardBgColor
+    $fHdr    = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
+    $fChkTop = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Bold)
+    $fLbl    = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
+    $fCol    = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
+    $fHint   = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Regular)
+    $fInput  = New-Object System.Drawing.Font("Consolas", 10)
+    $fCombo  = New-Object System.Drawing.Font("Segoe UI", 9.5)
+
+    # 1. Topo e Chave Mestra
+    $script:tmr_lblHeader = New-UiLabel (Get-Text "TmrHeader") 20 12 760 26 $fHdr (Get-AccentOrangeColor)
+
+    $script:tmr_chkEnable = New-Object System.Windows.Forms.CheckBox
+    $script:tmr_chkEnable.Text = Get-Text "TmrChkEnable"
+    $script:tmr_chkEnable.Location = New-Object System.Drawing.Point(22, 44); $script:tmr_chkEnable.AutoSize = $true
+    $script:tmr_chkEnable.BackColor = Get-WindowBgColor; $script:tmr_chkEnable.ForeColor = Get-GoldTextColor
+    $script:tmr_chkEnable.Font = $fChkTop; $script:tmr_chkEnable.Checked = $global:TimerEnabled
+
+    # 2. Quadro Faixa Base (Y=74, H=50)
+    $script:tmr_lblBase = New-UiLabel (Get-Text "TmrBaseLbl") 32 89 0 0 $fLbl (Get-AccentOrangeColor) $cardBg
+
+    $script:tmr_cmbBase = New-Object ObsidianComboBox
+    $script:tmr_cmbBase.Location = New-Object System.Drawing.Point(586, 86); $script:tmr_cmbBase.Size = New-Object System.Drawing.Size(180, 26)
+    $script:tmr_cmbBase.IsLightMode = $isLight
+    $script:tmr_cmbBase.Font = $fCombo
+    $script:tmr_cmbBase.BackColor = Get-VisorBgColor; $script:tmr_cmbBase.ForeColor = Get-GoldTextColor
+    foreach ($lblA in $script:tmr_actionLabels) { $script:tmr_cmbBase.Items.Add($lblA) | Out-Null }
+    $script:tmr_cmbBase.SelectedIndex = (& $script:tmr_getActionIndex $global:TimerBaseAction)
+
+    # 3. Quadro das 5 Faixas Agendadas (Y=136, H=256)
+    $script:tmr_lblHint   = New-UiLabel (Get-Text "TmrHint") 32 143 0 0 $fHint (Get-SecondaryTextColor) $cardBg
+    $script:tmr_colOn     = New-UiLabel (Get-Text "TmrColOn") 28 168 30 20 $fCol (Get-AccentOrangeColor) $cardBg
+    $script:tmr_colName   = New-UiLabel (Get-Text "TmrColName") 94 168 0 0 $fCol (Get-PrimaryTextColor) $cardBg
+    $script:tmr_colFrom   = New-UiLabel (Get-Text "TmrColFrom") 262 168 56 20 $fCol (Get-PrimaryTextColor) $cardBg
+    $script:tmr_colTo     = New-UiLabel (Get-Text "TmrColTo") 326 168 56 20 $fCol (Get-PrimaryTextColor) $cardBg
+    $script:tmr_colAction = New-UiLabel (Get-Text "TmrColAction") 586 168 180 20 $fCol (Get-PrimaryTextColor) $cardBg
+
+    $dayLetters = (Get-Text "TmrDaysLetters") -split ','
+    $script:tmr_dayHeaders = @()
+    for ($d = 0; $d -lt 7; $d++) {
+        $dl = if ($d -lt $dayLetters.Count) { $dayLetters[$d] } else { "?" }
+        $lblD = New-UiLabel $dl (394 + ($d * 25)) 168 22 20 $fCol (Get-GoldTextColor) $cardBg
+        $script:tmr_dayHeaders += $lblD
+    }
+
+    $slotPref = Get-Text "TmrSlotPrefix"
+    $script:tmr_rows = @()
+    for ($i = 0; $i -lt 5; $i++) {
+        $slotData = $global:TimerSlots[$i]
+        $rowY     = 206 + ($i * 36)
+
+        $chkOn = New-Object System.Windows.Forms.CheckBox
+        $chkOn.Location = New-Object System.Drawing.Point(34, ($rowY + 4)); $chkOn.Size = New-Object System.Drawing.Size(18, 18)
+        $chkOn.BackColor = $cardBg; $chkOn.Checked = [bool]$slotData.Enabled
+
+        $lblIdx = New-UiLabel "$slotPref$($i + 1):" 54 ($rowY + 4) 36 18 $fCol (Get-AccentOrangeColor) $cardBg
+        $lblIdx.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
+
+        $txtName = New-Object System.Windows.Forms.TextBox
+        $txtName.Text = [string]$slotData.Name; $txtName.MaxLength = 24; $txtName.BorderStyle = "None"
+        $txtName.Location = New-Object System.Drawing.Point(98, ($rowY + 4)); $txtName.Size = New-Object System.Drawing.Size(152, 18)
+        $txtName.BackColor = Get-VisorBgColor; $txtName.ForeColor = Get-PrimaryTextColor; $txtName.Font = $fInput
+
+        $txtStart = New-Object System.Windows.Forms.MaskedTextBox
+        $txtStart.Mask = "00:00"; $txtStart.PromptChar = '_'; $txtStart.AsciiOnly = $true
+        $txtStart.ResetOnSpace = $false; $txtStart.BeepOnError = $false
+        $txtStart.InsertKeyMode = [System.Windows.Forms.InsertKeyMode]::Overwrite
+        $txtStart.TextMaskFormat = [System.Windows.Forms.MaskFormat]::IncludePromptAndLiterals
+        $txtStart.Text = [string]$slotData.Start; $txtStart.BorderStyle = "None"
+        $txtStart.TextAlign = [System.Windows.Forms.HorizontalAlignment]::Center
+        $txtStart.Location = New-Object System.Drawing.Point(266, ($rowY + 4)); $txtStart.Size = New-Object System.Drawing.Size(48, 18)
+        $txtStart.BackColor = Get-VisorBgColor; $txtStart.ForeColor = Get-CyanTextColor; $txtStart.Font = $fInput
+
+        $txtEnd = New-Object System.Windows.Forms.MaskedTextBox
+        $txtEnd.Mask = "00:00"; $txtEnd.PromptChar = '_'; $txtEnd.AsciiOnly = $true
+        $txtEnd.ResetOnSpace = $false; $txtEnd.BeepOnError = $false
+        $txtEnd.InsertKeyMode = [System.Windows.Forms.InsertKeyMode]::Overwrite
+        $txtEnd.TextMaskFormat = [System.Windows.Forms.MaskFormat]::IncludePromptAndLiterals
+        $txtEnd.Text = [string]$slotData.End; $txtEnd.BorderStyle = "None"
+        $txtEnd.TextAlign = [System.Windows.Forms.HorizontalAlignment]::Center
+        $txtEnd.Location = New-Object System.Drawing.Point(330, ($rowY + 4)); $txtEnd.Size = New-Object System.Drawing.Size(48, 18)
+        $txtEnd.BackColor = Get-VisorBgColor; $txtEnd.ForeColor = Get-CyanTextColor; $txtEnd.Font = $fInput
+
+        $dayChks = @()
+        $dBits   = [string]$slotData.Days
+        for ($d = 0; $d -lt 7; $d++) {
+            $cDay = New-Object System.Windows.Forms.CheckBox
+            $cDay.Location = New-Object System.Drawing.Point((398 + ($d * 25)), ($rowY + 4))
+            $cDay.Size = New-Object System.Drawing.Size(18, 18)
+            $cDay.BackColor = $cardBg
+            $cDay.Checked = (($d -lt $dBits.Length) -and ($dBits[$d] -eq '1'))
+            $dayChks += $cDay
+        }
+
+        $cmbAct = New-Object ObsidianComboBox
+        $cmbAct.Location = New-Object System.Drawing.Point(586, $rowY); $cmbAct.Size = New-Object System.Drawing.Size(180, 26)
+        $cmbAct.IsLightMode = $isLight
+        $cmbAct.Font = $fCombo; $cmbAct.BackColor = Get-VisorBgColor; $cmbAct.ForeColor = Get-GoldTextColor
+        foreach ($lblA in $script:tmr_actionLabels) { $cmbAct.Items.Add($lblA) | Out-Null }
+        $cmbAct.SelectedIndex = (& $script:tmr_getActionIndex ([string]$slotData.Action))
+
+        $script:tmr_rows += [pscustomobject]@{
+            ChkOn    = $chkOn
+            LblIdx   = $lblIdx
+            TxtName  = $txtName
+            TxtStart = $txtStart
+            TxtEnd   = $txtEnd
+            DayChks  = $dayChks
+            CmbAct   = $cmbAct
+        }
+    }
+
+    # 4. Visor Somente Visualizacao (Resumo do Agendamento com Scrollbar Obsidian)
+    $script:tmr_lblPreview = New-UiLabel (Get-Text "TmrPreviewLbl") 20 404 0 0 $fLbl (Get-SecondaryTextColor)
+
+    $script:tmr_prevHost = New-Object System.Windows.Forms.Panel
+    $script:tmr_prevHost.Location = New-Object System.Drawing.Point(21, 429)
+    $script:tmr_prevHost.Size = New-Object System.Drawing.Size(758, 102)
+    $script:tmr_prevHost.BackColor = Get-VisorBgColor
+
+    $script:tmr_prevClip = New-Object System.Windows.Forms.Panel
+    $script:tmr_prevClip.Dock = "Fill"
+    $script:tmr_prevClip.BackColor = Get-VisorBgColor
+
+    $script:tmr_prevScroll = New-Object ObsidianVScrollBar
+    $script:tmr_prevScroll.Dock = "Right"
+    $script:tmr_prevScroll.IsLightMode = $isLight
+
+    $script:tmr_txtPreview = New-Object System.Windows.Forms.RichTextBox
+    $script:tmr_txtPreview.ReadOnly = $true; $script:tmr_txtPreview.TabStop = $false
+    $script:tmr_txtPreview.BorderStyle = "None"
+    $script:tmr_txtPreview.ScrollBars = [System.Windows.Forms.RichTextBoxScrollBars]::ForcedVertical
+    $script:tmr_txtPreview.BackColor = Get-VisorBgColor; $script:tmr_txtPreview.ForeColor = Get-SecondaryTextColor
+    $script:tmr_txtPreview.Font = New-Object System.Drawing.Font("Consolas", 9.25)
+
+    $script:tmr_prevScroll.TargetBox = $script:tmr_txtPreview
+    $script:tmr_txtPreview.Add_VScroll({ $script:tmr_prevScroll.Invalidate() })
+    $script:tmr_txtPreview.Add_TextChanged({ $script:tmr_prevScroll.Invalidate() })
+    $script:tmr_prevClip.Add_Resize({
+        $sbW = [System.Windows.Forms.SystemInformation]::VerticalScrollBarWidth
+        $script:tmr_txtPreview.SetBounds(5, 4, ($script:tmr_prevClip.ClientSize.Width + $sbW - 5), ($script:tmr_prevClip.ClientSize.Height - 8))
+        $script:tmr_prevScroll.Invalidate()
+    })
+    $script:tmr_prevClip.Controls.Add($script:tmr_txtPreview)
+    $script:tmr_prevHost.Controls.AddRange(@($script:tmr_prevClip, $script:tmr_prevScroll))
+    $sbPrevInitW = [System.Windows.Forms.SystemInformation]::VerticalScrollBarWidth
+    $script:tmr_txtPreview.SetBounds(5, 4, ($script:tmr_prevClip.ClientSize.Width + $sbPrevInitW - 5), ($script:tmr_prevClip.ClientSize.Height - 8))
+
+    $script:tmr_readUiSlots = {
+        $outSlots = @()
+        foreach ($r in $script:tmr_rows) {
+            $bits = ""
+            for ($d = 0; $d -lt 7; $d++) { $bits += if ($r.DayChks[$d].Checked) { "1" } else { "0" } }
+            $actIdx = [Math]::Max(0, $r.CmbAct.SelectedIndex)
+            $outSlots += [ordered]@{
+                Enabled = [bool]$r.ChkOn.Checked
+                Name    = ($r.TxtName.Text).Trim()
+                Start   = ($r.TxtStart.Text).Trim()
+                End     = ($r.TxtEnd.Text).Trim()
+                Days    = $bits
+                Action  = $script:tmr_actionCodes[$actIdx]
+            }
+        }
+        return $outSlots
+    }
+
+    $script:tmr_updatePreview = {
+        $baseIdx  = [Math]::Max(0, $script:tmr_cmbBase.SelectedIndex)
+        $baseAct  = $script:tmr_actionCodes[$baseIdx]
+        $curSlots = & $script:tmr_readUiSlots
+        $script:tmr_txtPreview.Text = Build-TimerSummaryText $script:tmr_chkEnable.Checked $baseAct $curSlots
+        $script:tmr_prevScroll.Invalidate()
+    }
+
+    $script:tmr_chkEnable.Add_CheckedChanged($script:tmr_updatePreview)
+    $script:tmr_cmbBase.Add_SelectedIndexChanged($script:tmr_updatePreview)
+    foreach ($r in $script:tmr_rows) {
+        $r.ChkOn.Add_CheckedChanged($script:tmr_updatePreview)
+        $r.TxtName.Add_TextChanged($script:tmr_updatePreview)
+        $r.TxtStart.Add_TextChanged($script:tmr_updatePreview)
+        $r.TxtEnd.Add_TextChanged($script:tmr_updatePreview)
+        $r.CmbAct.Add_SelectedIndexChanged($script:tmr_updatePreview)
+        foreach ($dc in $r.DayChks) { $dc.Add_CheckedChanged($script:tmr_updatePreview) }
+    }
+    & $script:tmr_updatePreview
+
+    $script:tmr_canvas.Add_Paint({
+        param($s, $e)
+        $bCard   = New-Object System.Drawing.SolidBrush((Get-CardBgColor))
+        $bVisor  = New-Object System.Drawing.SolidBrush((Get-VisorBgColor))
+        $pBronze = New-Object System.Drawing.Pen($global:ColorBronzeBorder, 1)
+
+        # Quadro Faixa Base (Y=74, H=50) e Quadro Faixas (Y=136, H=256)
+        $e.Graphics.FillRectangle($bCard, 20, 74, 760, 50);   $e.Graphics.DrawRectangle($pBronze, 20, 74, 759, 49)
+        $e.Graphics.FillRectangle($bCard, 20, 136, 760, 256); $e.Graphics.DrawRectangle($pBronze, 20, 136, 759, 255)
+        $e.Graphics.DrawLine($pBronze, 30, 195, 770, 195)
+
+        # Molduras dos campos de cada faixa (5 linhas)
+        for ($i = 0; $i -lt 5; $i++) {
+            $ry = 206 + ($i * 36)
+            $e.Graphics.FillRectangle($bVisor, 94, $ry, 160, 26);  $e.Graphics.DrawRectangle($pBronze, 94, $ry, 159, 25)
+            $e.Graphics.FillRectangle($bVisor, 262, $ry, 56, 26);  $e.Graphics.DrawRectangle($pBronze, 262, $ry, 55, 25)
+            $e.Graphics.FillRectangle($bVisor, 326, $ry, 56, 26);  $e.Graphics.DrawRectangle($pBronze, 326, $ry, 55, 25)
+        }
+
+        # Moldura do Visor Somente Visualizacao
+        $e.Graphics.FillRectangle($bVisor, 20, 428, 760, 104); $e.Graphics.DrawRectangle($pBronze, 20, 428, 759, 103)
+        $bCard.Dispose(); $bVisor.Dispose(); $pBronze.Dispose()
+    })
+
+    # 5. Botoes Inferiores
+    $script:tmr_btnSave = New-Object System.Windows.Forms.Button
+    $script:tmr_btnSave.Text = Get-Text "BtnSaveApply"; $script:tmr_btnSave.Location = New-Object System.Drawing.Point(20, 548); $script:tmr_btnSave.Size = New-Object System.Drawing.Size(230, 40)
+    $script:tmr_btnSave.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
+    Set-ObsidianButtonStyle $script:tmr_btnSave $false
+    $script:tmr_btnSave.Add_Click({
+        $newEnabled = [bool]$script:tmr_chkEnable.Checked
+        $baseIdx    = [Math]::Max(0, $script:tmr_cmbBase.SelectedIndex)
+        $newBaseAct = $script:tmr_actionCodes[$baseIdx]
+        $uiSlots    = & $script:tmr_readUiSlots
+
+        $val = Test-TimerSlotsValidation $newEnabled $newBaseAct $uiSlots
+        if (-not $val.Valid) {
+            [System.Windows.Forms.MessageBox]::Show($val.Error, "$($global:ShortVersion) - $(Get-Text 'TmrWinTitle')", 0, 48) | Out-Null
+            return
+        }
+
+        for ($i = 0; $i -lt 5; $i++) {
+            if ((Convert-HHMMToMinutes ([string]$uiSlots[$i].Start)) -ge 0) {
+                $uiSlots[$i].Start = Format-HHMMString ([string]$uiSlots[$i].Start)
+                $script:tmr_rows[$i].TxtStart.Text = $uiSlots[$i].Start
+            }
+            if ((Convert-HHMMToMinutes ([string]$uiSlots[$i].End)) -ge 0) {
+                $uiSlots[$i].End = Format-HHMMString ([string]$uiSlots[$i].End)
+                $script:tmr_rows[$i].TxtEnd.Text = $uiSlots[$i].End
+            }
+        }
+
+        $wasSchedPaused         = $global:TimerPausedBySchedule
+        $global:TimerEnabled    = $newEnabled
+        $global:TimerBaseAction = $newBaseAct
+        $global:TimerSlots      = $uiSlots
+        Save-MinerConfig
+
+        if ($global:TimerEnabled) {
+            $global:LastTimerCheckMinute = (Get-Date).ToString("yyyyMMddHHmm")
+            Invoke-ApplyTimerSchedule -Force $true
+        } else {
+            $global:TimerPausedBySchedule = $false
+            $global:TimerPendingApply     = $false
+            $global:LastTimerSlotId       = ""
+            $global:LogQueue.Enqueue("[SISTEMA] [TIMER] Funcao Timer DESATIVADA (agenda guardada no arquivo de configuracao).")
+            if ($wasSchedPaused -and (-not $global:ManualPauseActive) -and $global:IsPaused) {
+                Invoke-ResumeMining $false
+            }
+        }
+        $global:timerForm.Close()
+    })
+
+    $script:tmr_btnRestore = New-Object System.Windows.Forms.Button
+    $script:tmr_btnRestore.Text = Get-Text "BtnRestoreDef"; $script:tmr_btnRestore.Location = New-Object System.Drawing.Point(285, 548); $script:tmr_btnRestore.Size = New-Object System.Drawing.Size(230, 40)
+    $script:tmr_btnRestore.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
+    Set-ObsidianButtonStyle $script:tmr_btnRestore $true
+    $script:tmr_btnRestore.Add_Click({
+        $ans = [System.Windows.Forms.MessageBox]::Show((Get-Text "TmrRestoreMsg"), "$($global:ShortVersion) - $(Get-Text 'TmrWinTitle')", [System.Windows.Forms.MessageBoxButtons]::OKCancel, [System.Windows.Forms.MessageBoxIcon]::Question)
+        if ($ans -eq [System.Windows.Forms.DialogResult]::OK) {
+            $wasSchedPaused               = $global:TimerPausedBySchedule
+            $global:TimerEnabled          = $false
+            $global:TimerBaseAction       = [string]$global:FactoryDefaultThreads
+            $global:TimerSlots            = Get-DefaultTimerSlots
+            $global:TimerPausedBySchedule = $false
+            $global:TimerPendingApply     = $false
+            $global:LastTimerSlotId       = ""
+            Save-MinerConfig
+
+            $script:tmr_chkEnable.Checked     = $false
+            $script:tmr_cmbBase.SelectedIndex = (& $script:tmr_getActionIndex $global:TimerBaseAction)
+            for ($i = 0; $i -lt 5; $i++) {
+                $sd = $global:TimerSlots[$i]
+                $r  = $script:tmr_rows[$i]
+                $r.ChkOn.Checked  = [bool]$sd.Enabled
+                $r.TxtName.Text   = [string]$sd.Name
+                $r.TxtStart.Text  = [string]$sd.Start
+                $r.TxtEnd.Text    = [string]$sd.End
+                for ($d = 0; $d -lt 7; $d++) { $r.DayChks[$d].Checked = ($sd.Days[$d] -eq '1') }
+                $r.CmbAct.SelectedIndex = (& $script:tmr_getActionIndex ([string]$sd.Action))
+            }
+            & $script:tmr_updatePreview
+            $global:LogQueue.Enqueue("[SISTEMA] [TIMER] Funcao Timer restaurada para o padrao de fabrica.")
+            if ($wasSchedPaused -and (-not $global:ManualPauseActive) -and $global:IsPaused) {
+                Invoke-ResumeMining $false
+            }
+        }
+    })
+
+    $script:tmr_btnClose = New-Object System.Windows.Forms.Button
+    $script:tmr_btnClose.Text = Get-Text "BtnClose"; $script:tmr_btnClose.Location = New-Object System.Drawing.Point(550, 548); $script:tmr_btnClose.Size = New-Object System.Drawing.Size(230, 40)
+    $script:tmr_btnClose.Font = New-Object System.Drawing.Font("Segoe UI", 10)
+    Set-ObsidianButtonStyle $script:tmr_btnClose $false; $script:tmr_btnClose.Add_Click({ $global:timerForm.Close() })
+
+    $global:timerForm.Tag = {
+        $isL = ($global:Theme -eq "Light"); $cBg = Get-CardBgColor; $vBg = Get-VisorBgColor
+        $script:tmr_canvas.BackColor       = Get-WindowBgColor
+        $script:tmr_lblHeader.ForeColor    = Get-AccentOrangeColor
+        $script:tmr_chkEnable.BackColor    = Get-WindowBgColor; $script:tmr_chkEnable.ForeColor = Get-GoldTextColor
+        $script:tmr_lblBase.BackColor      = $cBg; $script:tmr_lblBase.ForeColor = Get-AccentOrangeColor
+        $script:tmr_cmbBase.IsLightMode    = $isL; $script:tmr_cmbBase.BackColor = $vBg; $script:tmr_cmbBase.ForeColor = Get-GoldTextColor; $script:tmr_cmbBase.Invalidate()
+        $script:tmr_lblHint.BackColor      = $cBg; $script:tmr_lblHint.ForeColor = Get-SecondaryTextColor
+        $script:tmr_colOn.BackColor        = $cBg; $script:tmr_colOn.ForeColor   = Get-AccentOrangeColor
+        $script:tmr_colName.BackColor      = $cBg; $script:tmr_colName.ForeColor = Get-PrimaryTextColor
+        $script:tmr_colFrom.BackColor      = $cBg; $script:tmr_colFrom.ForeColor = Get-PrimaryTextColor
+        $script:tmr_colTo.BackColor        = $cBg; $script:tmr_colTo.ForeColor   = Get-PrimaryTextColor
+        $script:tmr_colAction.BackColor    = $cBg; $script:tmr_colAction.ForeColor = Get-PrimaryTextColor
+        foreach ($dh in $script:tmr_dayHeaders) { $dh.BackColor = $cBg; $dh.ForeColor = Get-GoldTextColor }
+        foreach ($r in $script:tmr_rows) {
+            $r.ChkOn.BackColor    = $cBg
+            $r.LblIdx.BackColor   = $cBg; $r.LblIdx.ForeColor   = Get-AccentOrangeColor
+            $r.TxtName.BackColor  = $vBg; $r.TxtName.ForeColor  = Get-PrimaryTextColor
+            $r.TxtStart.BackColor = $vBg; $r.TxtStart.ForeColor = Get-CyanTextColor
+            $r.TxtEnd.BackColor   = $vBg; $r.TxtEnd.ForeColor   = Get-CyanTextColor
+            $r.CmbAct.IsLightMode = $isL; $r.CmbAct.BackColor   = $vBg; $r.CmbAct.ForeColor = Get-GoldTextColor; $r.CmbAct.Invalidate()
+            foreach ($dc in $r.DayChks) { $dc.BackColor = $cBg }
+        }
+        $script:tmr_lblPreview.ForeColor   = Get-SecondaryTextColor
+        $script:tmr_prevHost.BackColor     = $vBg
+        $script:tmr_prevClip.BackColor     = $vBg
+        $script:tmr_txtPreview.BackColor   = $vBg; $script:tmr_txtPreview.ForeColor = Get-SecondaryTextColor
+        $script:tmr_prevScroll.IsLightMode = $isL; $script:tmr_prevScroll.Invalidate()
+        Set-ObsidianButtonStyle $script:tmr_btnSave $false
+        Set-ObsidianButtonStyle $script:tmr_btnRestore $true
+        Set-ObsidianButtonStyle $script:tmr_btnClose $false
+        $script:tmr_canvas.Invalidate()
+    }
+
+    $global:timerForm.Add_FormClosed({ $global:timerForm = $null })
+    $script:tmr_canvas.Controls.AddRange(@(
+        $script:tmr_lblHeader, $script:tmr_chkEnable, $script:tmr_lblBase, $script:tmr_cmbBase,
+        $script:tmr_lblHint, $script:tmr_colOn, $script:tmr_colName, $script:tmr_colFrom, $script:tmr_colTo, $script:tmr_colAction,
+        $script:tmr_lblPreview, $script:tmr_prevHost,
+        $script:tmr_btnSave, $script:tmr_btnRestore, $script:tmr_btnClose
+    ))
+    foreach ($dh in $script:tmr_dayHeaders) { $script:tmr_canvas.Controls.Add($dh) }
+    foreach ($r in $script:tmr_rows) {
+        $script:tmr_canvas.Controls.AddRange(@($r.ChkOn, $r.LblIdx, $r.TxtName, $r.TxtStart, $r.TxtEnd, $r.CmbAct))
+        foreach ($dc in $r.DayChks) { $script:tmr_canvas.Controls.Add($dc) }
+    }
+    $global:timerForm.Controls.Add($script:tmr_canvas)
+    $global:timerForm.ActiveControl = $script:tmr_btnClose
+    $global:timerForm.Add_Shown({
+        Set-WindowDarkTheme $global:timerForm
+        $sbW = [System.Windows.Forms.SystemInformation]::VerticalScrollBarWidth
+        $script:tmr_txtPreview.SetBounds(5, 4, ($script:tmr_prevClip.ClientSize.Width + $sbW - 5), ($script:tmr_prevClip.ClientSize.Height - 8))
+        $script:tmr_prevScroll.Invalidate()
+        $script:tmr_txtPreview.SelectionLength = 0
+        $script:tmr_btnClose.Focus() | Out-Null
+    })
+    $global:timerForm.Show()
+}
+
+function Get-CoreTempExePath {
+    if (Test-Path -LiteralPath $global:CpuTempExe) { return $global:CpuTempExe }
+    if (Test-Path -LiteralPath $global:CpuTempDir) {
+        $localFound = Get-ChildItem -LiteralPath $global:CpuTempDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^Core\s*Temp\.exe$' } | Select-Object -First 1
+        if ($null -ne $localFound) { return $localFound.FullName }
+    }
+    $sysCandidates = @(
+        (Join-Path $env:ProgramFiles "Core Temp\Core Temp.exe"),
+        (Join-Path ${env:ProgramFiles(x86)} "Core Temp\Core Temp.exe")
+    )
+    foreach ($c in $sysCandidates) {
+        if ((-not [string]::IsNullOrWhiteSpace($c)) -and (Test-Path -LiteralPath $c)) { return $c }
+    }
+    return ""
+}
+
+function Test-CoreTempRunning {
+    try {
+        return (@(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^Core\s*Temp$' }).Count -gt 0)
+    } catch {
+        return $false
+    }
+}
+
+function Start-CoreTempExecutable {
+    param([string]$ExePath)
+    if ([string]::IsNullOrWhiteSpace($ExePath) -or (-not (Test-Path -LiteralPath $ExePath))) { return $false }
+    try {
+        try { Unblock-File -LiteralPath $ExePath -ErrorAction SilentlyContinue } catch {}
+        $workDir = Split-Path -Parent $ExePath
+        Start-Process -FilePath $ExePath -WorkingDirectory $workDir -ErrorAction Stop
+        $global:LogQueue.Enqueue("[SISTEMA] Monitor de temperatura (Core Temp) iniciado.")
+        return $true
+    } catch {
+        $global:LogQueue.Enqueue("[SISTEMA] $(Get-Text 'TempUacCanceled')")
+        return $false
+    }
+}
+
+function Install-CoreTempFromPath {
+    param([string]$SourcePath, [bool]$Silent = $false)
+    if ([string]::IsNullOrWhiteSpace($SourcePath) -or (-not (Test-Path -LiteralPath $SourcePath))) { return $false }
+
+    $ext    = ([System.IO.Path]::GetExtension($SourcePath)).ToLower()
+    $tmpDir = Join-Path $env:TEMP ("MinerIsma_CT_" + [guid]::NewGuid().ToString("N"))
+
+    try {
+        try { Unblock-File -LiteralPath $SourcePath -ErrorAction SilentlyContinue } catch {}
+        if (-not (Test-Path -LiteralPath $global:CpuTempDir)) {
+            New-Item -ItemType Directory -Path $global:CpuTempDir -Force | Out-Null
+        }
+
+        if ($ext -eq ".exe") {
+            $exeName = [System.IO.Path]::GetFileName($SourcePath)
+            if ($exeName -notmatch '^Core\s*Temp\.exe$') {
+                if (-not $Silent) { [System.Windows.Forms.MessageBox]::Show((Get-Text "TempNotFoundZip"), "$($global:ShortVersion)", 0, 48) | Out-Null }
+                return $false
+            }
+            $destExe = Join-Path $global:CpuTempDir "Core Temp.exe"
+            if ($SourcePath -ine $destExe) {
+                Copy-Item -LiteralPath $SourcePath -Destination $destExe -Force -ErrorAction Stop
+            }
+        } else {
+            $extractedOk = $false
+            try {
+                Expand-Archive -LiteralPath $SourcePath -DestinationPath $tmpDir -Force -ErrorAction Stop
+                $extractedOk = $true
+            } catch {
+                $tarExe = Join-Path $env:SystemRoot "System32\tar.exe"
+                if (Test-Path -LiteralPath $tarExe) {
+                    try {
+                        New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
+                        $pTar = Start-Process -FilePath $tarExe -ArgumentList "-xf `"$SourcePath`" -C `"$tmpDir`"" -WindowStyle Hidden -Wait -PassThru
+                        if ($pTar.ExitCode -eq 0) { $extractedOk = $true }
+                    } catch {}
+                }
+            }
+            if (-not $extractedOk) { throw "Falha na extracao do arquivo ZIP." }
+
+            $exeFound = Get-ChildItem -LiteralPath $tmpDir -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^Core\s*Temp\.exe$' } | Select-Object -First 1
+            if ($null -eq $exeFound) {
+                if (-not $Silent) { [System.Windows.Forms.MessageBox]::Show((Get-Text "TempNotFoundZip"), "$($global:ShortVersion)", 0, 48) | Out-Null }
+                return $false
+            }
+
+            $srcDir = $exeFound.DirectoryName
+            foreach ($f in (Get-ChildItem -LiteralPath $srcDir -File -ErrorAction SilentlyContinue)) {
+                $destPath = Join-Path $global:CpuTempDir $f.Name
+                if (($f.Name -ieq "CoreTemp.ini") -and (Test-Path -LiteralPath $destPath)) { continue }
+                Copy-Item -LiteralPath $f.FullName -Destination $destPath -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        try { Get-ChildItem -LiteralPath $global:CpuTempDir -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue } catch {}
+        $global:LogQueue.Enqueue("[SISTEMA] $(Get-Text 'TempImportOk')")
+
+        $finalExe = Get-CoreTempExePath
+        if (-not [string]::IsNullOrWhiteSpace($finalExe)) {
+            Start-CoreTempExecutable $finalExe | Out-Null
+        }
+        return $true
+    } catch {
+        if (-not $Silent) { [System.Windows.Forms.MessageBox]::Show((Get-Text "TempImportErr"), "$($global:ShortVersion)", 0, 16) | Out-Null }
+        Write-ErrorLog "Falha ao importar CoreTemp ($SourcePath): $($_.Exception.Message)"
+        return $false
+    } finally {
+        if (Test-Path -LiteralPath $tmpDir) {
+            Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
+function Import-CoreTempZip {
+    $ofd = New-Object System.Windows.Forms.OpenFileDialog
+    $ofd.Title  = Get-Text "TempBtnImport"
+    $ofd.Filter = "Core Temp (*.zip;*.exe)|*.zip;*.exe"
+    $dlDir = Join-Path $env:USERPROFILE "Downloads"
+    $ofd.InitialDirectory = if (Test-Path -LiteralPath $dlDir) { $dlDir } else { $env:USERPROFILE }
+    if ($ofd.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return $false }
+    return (Install-CoreTempFromPath -SourcePath $ofd.FileName -Silent $false)
+}
+
+function Show-CpuTempHelper {
+    if ($null -ne $global:tempForm -and (-not $global:tempForm.IsDisposed)) {
+        if ($global:tempForm.WindowState -eq "Minimized") { $global:tempForm.WindowState = "Normal" }
+        $global:tempForm.Activate(); return
+    }
+
+    $global:tempForm = New-Object System.Windows.Forms.Form
+    $global:tempForm.Text = "$($global:ShortVersion) - $(Get-Text 'TempWinTitle')"
+    $global:tempForm.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
+    $global:tempForm.Size = New-Object System.Drawing.Size(680, 452); $global:tempForm.StartPosition = "CenterScreen"
+    $global:tempForm.BackColor = Get-WindowBgColor; $global:tempForm.FormBorderStyle = "FixedSingle"; $global:tempForm.MaximizeBox = $false
+    $global:tempForm.ShowIcon = $true; $global:tempForm.ShowInTaskbar = $true; $global:tempForm.Icon = $global:AppIcon
+
+    $script:tmp_canvas = New-Object System.Windows.Forms.Panel
+    $script:tmp_canvas.Dock = "Fill"
+    $script:tmp_canvas.BackColor = Get-WindowBgColor
+
+    $cardBg = Get-CardBgColor
+    $fHdr   = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
+    $fDesc  = New-Object System.Drawing.Font("Segoe UI", 9.75, [System.Drawing.FontStyle]::Regular)
+    $fStep  = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Regular)
+    $fLink  = New-Object System.Drawing.Font("Segoe UI", 8.75, [System.Drawing.FontStyle]::Underline)
+    $fTip   = New-Object System.Drawing.Font("Segoe UI", 9.25, [System.Drawing.FontStyle]::Regular)
+
+    $script:tmp_fontStepReg  = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Regular)
+    $script:tmp_fontStepBold = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+
+    $script:tmp_lblHeader = New-UiLabel (Get-Text "TempHeader") 20 12 624 28 $fHdr (Get-AccentOrangeColor)
+
+    $script:tmp_lblDesc = New-UiLabel (Get-Text "TempDesc1") 20 48 0 0 $fDesc (Get-PrimaryTextColor)
+    $script:tmp_lblDesc.MaximumSize = New-Object System.Drawing.Size(624, 0)
+
+    # Passo 1
+    $script:tmp_lblStep1 = New-UiLabel (Get-Text "TempStep1") 32 121 0 0 $fStep (Get-PrimaryTextColor) $cardBg
+    $script:tmp_lblStep1.MaximumSize = New-Object System.Drawing.Size(388, 0)
+
+    $script:tmp_btnDownload = New-Object System.Windows.Forms.Button
+    $script:tmp_btnDownload.Text = Get-Text "TempBtnDownload"; $script:tmp_btnDownload.Location = New-Object System.Drawing.Point(432, 120); $script:tmp_btnDownload.Size = New-Object System.Drawing.Size(200, 38)
+    $script:tmp_btnDownload.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+    Set-ObsidianButtonStyle $script:tmp_btnDownload $true
+    $script:tmp_btnDownload.Add_Click({
+        try { Start-Process $global:UrlCoreTempZip } catch { try { Start-Process $global:UrlCoreTempSite } catch {} }
+    })
+
+    # Passo 2
+    $script:tmp_txtStep2 = New-Object System.Windows.Forms.RichTextBox
+    $script:tmp_txtStep2.Multiline = $true; $script:tmp_txtStep2.ReadOnly = $true; $script:tmp_txtStep2.TabStop = $false
+    $script:tmp_txtStep2.BorderStyle = "None"; $script:tmp_txtStep2.ScrollBars = "None"
+    $script:tmp_txtStep2.Cursor = [System.Windows.Forms.Cursors]::Arrow
+    $script:tmp_txtStep2.Location = New-Object System.Drawing.Point(32, 182)
+    $script:tmp_txtStep2.Size = New-Object System.Drawing.Size(388, 92)
+    $script:tmp_txtStep2.Font = $script:tmp_fontStepReg
+
+    $script:tmp_renderStep2 = {
+        $cBg  = Get-CardBgColor
+        $pCol = Get-PrimaryTextColor
+        $gCol = Get-GoldTextColor
+        $fullTxt = Get-Text "TempStep2"
+        $script:tmp_txtStep2.BackColor = $cBg
+        $script:tmp_txtStep2.ForeColor = $pCol
+        $script:tmp_txtStep2.Clear()
+        $hlToken = "'temperature'"
+        $hlIdx   = $fullTxt.IndexOf($hlToken)
+        if ($hlIdx -ge 0) {
+            $before = $fullTxt.Substring(0, $hlIdx)
+            $after  = $fullTxt.Substring($hlIdx + $hlToken.Length)
+            $script:tmp_txtStep2.SelectionFont  = $script:tmp_fontStepReg
+            $script:tmp_txtStep2.SelectionColor = $pCol
+            $script:tmp_txtStep2.AppendText($before)
+            $script:tmp_txtStep2.SelectionFont  = $script:tmp_fontStepBold
+            $script:tmp_txtStep2.SelectionColor = $gCol
+            $script:tmp_txtStep2.AppendText($hlToken)
+            $script:tmp_txtStep2.SelectionFont  = $script:tmp_fontStepReg
+            $script:tmp_txtStep2.SelectionColor = $pCol
+            $script:tmp_txtStep2.AppendText($after)
+        } else {
+            $script:tmp_txtStep2.SelectionFont  = $script:tmp_fontStepReg
+            $script:tmp_txtStep2.SelectionColor = $pCol
+            $script:tmp_txtStep2.AppendText($fullTxt)
+        }
+        $script:tmp_txtStep2.SelectionLength = 0
+        $script:tmp_txtStep2.SelectionStart  = 0
+    }
+    & $script:tmp_renderStep2
+
+    $script:tmp_btnImport = New-Object System.Windows.Forms.Button
+    $script:tmp_btnImport.Text = Get-Text "TempBtnImport"; $script:tmp_btnImport.Location = New-Object System.Drawing.Point(432, 202); $script:tmp_btnImport.Size = New-Object System.Drawing.Size(200, 38)
+    $script:tmp_btnImport.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+    Set-ObsidianButtonStyle $script:tmp_btnImport $false
+    $script:tmp_btnImport.Add_Click({
+        if (Import-CoreTempZip) {
+            $global:tempForm.Close()
+        }
+    })
+
+    # Dica e Rodape
+    $script:tmp_lblTip = New-UiLabel (Get-Text "TempTrayTip") 20 292 0 0 $fTip (Get-SecondaryTextColor)
+    $script:tmp_lblTip.MaximumSize = New-Object System.Drawing.Size(624, 0)
+
+    $script:tmp_lblSite = New-UiLabel (Get-Text "TempSiteLink") 20 354 0 0 $fLink (Get-SecondaryTextColor)
+    $script:tmp_lblSite.Cursor = [System.Windows.Forms.Cursors]::Hand
+    $script:tmp_lblSite.Add_Click({ Start-Process $global:UrlCoreTempSite })
+
+    $script:tmp_btnClose = New-Object System.Windows.Forms.Button
+    $script:tmp_btnClose.Text = Get-Text "BtnClose"; $script:tmp_btnClose.Location = New-Object System.Drawing.Point(480, 342); $script:tmp_btnClose.Size = New-Object System.Drawing.Size(164, 38)
+    $script:tmp_btnClose.Font = New-Object System.Drawing.Font("Segoe UI", 10)
+    Set-ObsidianButtonStyle $script:tmp_btnClose $false
+    $script:tmp_btnClose.Add_Click({ $global:tempForm.Close() })
+
+    $script:tmp_canvas.Add_Paint({
+        param($s, $e)
+        $bCard   = New-Object System.Drawing.SolidBrush((Get-CardBgColor))
+        $pBronze = New-Object System.Drawing.Pen($global:ColorBronzeBorder, 1)
+        $e.Graphics.FillRectangle($bCard, 20, 108, 624, 174); $e.Graphics.DrawRectangle($pBronze, 20, 108, 623, 173)
+        $e.Graphics.DrawLine($pBronze, 32, 170, 632, 170)
+        $bCard.Dispose(); $pBronze.Dispose()
+    })
+
+    $global:tempForm.Tag = {
+        $cBg = Get-CardBgColor
+        $script:tmp_canvas.BackColor      = Get-WindowBgColor
+        $script:tmp_lblHeader.ForeColor   = Get-AccentOrangeColor
+        $script:tmp_lblDesc.ForeColor     = Get-PrimaryTextColor
+        $script:tmp_lblStep1.BackColor    = $cBg; $script:tmp_lblStep1.ForeColor = Get-PrimaryTextColor
+        & $script:tmp_renderStep2
+        $script:tmp_lblTip.ForeColor      = Get-SecondaryTextColor
+        $script:tmp_lblSite.ForeColor     = Get-SecondaryTextColor
+        Set-ObsidianButtonStyle $script:tmp_btnDownload $true
+        Set-ObsidianButtonStyle $script:tmp_btnImport $false
+        Set-ObsidianButtonStyle $script:tmp_btnClose $false
+        $script:tmp_canvas.Invalidate()
+    }
+
+    $global:tempForm.Add_FormClosed({ $global:tempForm = $null })
+    $script:tmp_canvas.Controls.AddRange(@(
+        $script:tmp_lblHeader, $script:tmp_lblDesc,
+        $script:tmp_lblStep1, $script:tmp_btnDownload,
+        $script:tmp_txtStep2, $script:tmp_btnImport,
+        $script:tmp_lblTip, $script:tmp_lblSite, $script:tmp_btnClose
+    ))
+    $global:tempForm.Controls.Add($script:tmp_canvas)
+    $global:tempForm.ActiveControl = $script:tmp_btnDownload
+    $global:tempForm.Add_Shown({
+        Set-WindowDarkTheme $global:tempForm
+        $script:tmp_btnDownload.Focus() | Out-Null
+    })
+    $global:tempForm.Show()
+}
+
+function Start-CpuTempMonitor {
+    try { $menu.Close(); [System.Windows.Forms.Application]::DoEvents() } catch {}
+    if (Test-CoreTempRunning) {
+        $nl = [Environment]::NewLine
+        $global:LogQueue.Enqueue("[SISTEMA] $(Get-Text 'TempAlreadyRun')")
+        [System.Windows.Forms.MessageBox]::Show(((Get-Text "TempAlreadyRun") + $nl + $nl + (Get-Text "TempTrayTip")), "$($global:ShortVersion) - $(Get-Text 'MenuCpuTemp')", 0, 64) | Out-Null
+        return
+    }
+    $exePath = Get-CoreTempExePath
+    if (-not [string]::IsNullOrWhiteSpace($exePath)) {
+        Start-CoreTempExecutable $exePath | Out-Null
+        return
+    }
+    if (Test-Path -LiteralPath $global:CpuTempDir) {
+        $localZip = Get-ChildItem -LiteralPath $global:CpuTempDir -Filter "CoreTemp*.zip" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($null -ne $localZip) {
+            if (Install-CoreTempFromPath -SourcePath $localZip.FullName -Silent $true) { return }
+        }
+    }
+    Show-CpuTempHelper
+}
+
 function Show-AdvancedConfig {
     if ($null -ne $global:advForm -and (-not $global:advForm.IsDisposed)) {
         if ($global:advForm.WindowState -eq "Minimized") { $global:advForm.WindowState = "Normal" }
         $global:advForm.Activate(); return
     }
+
     $global:advForm = New-Object System.Windows.Forms.Form
     $global:advForm.Text = "$($global:ShortVersion) - $(Get-Text 'AdvWinTitle')"
-    $global:advForm.Size = New-Object System.Drawing.Size(680, 718); $global:advForm.StartPosition = "CenterScreen"
+    $global:advForm.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
+    $global:advForm.Size = New-Object System.Drawing.Size(840, 790); $global:advForm.StartPosition = "CenterScreen"
     $global:advForm.BackColor = Get-WindowBgColor; $global:advForm.FormBorderStyle = "FixedSingle"; $global:advForm.MaximizeBox = $false
     $global:advForm.ShowIcon = $true; $global:advForm.ShowInTaskbar = $true; $global:advForm.Icon = $global:AppIcon
+
+    $script:adv_canvas = New-Object System.Windows.Forms.Panel
+    $script:adv_canvas.Dock = "Fill"
+    $script:adv_canvas.BackColor = Get-WindowBgColor
 
     $fDanger  = New-Object System.Drawing.Font("Segoe UI", 14, [System.Drawing.FontStyle]::Bold)
     $fWrn1    = New-Object System.Drawing.Font("Segoe UI", 10.25, [System.Drawing.FontStyle]::Bold)
     $fWrn2    = New-Object System.Drawing.Font("Segoe UI", 9.75, [System.Drawing.FontStyle]::Regular)
     $fLbl     = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
     $fCardHdr = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Bold)
-    $fTip     = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Regular)
-    $fSub     = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Regular)
+    $fTip     = New-Object System.Drawing.Font("Segoe UI", 9.25, [System.Drawing.FontStyle]::Regular)
+    $fSub     = New-Object System.Drawing.Font("Segoe UI", 9.25, [System.Drawing.FontStyle]::Regular)
     $fPing    = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
 
-    # 1. Topo Centralizado: Zona de Perigo e Avisos
-    $script:adv_lblDanger = New-UiLabel (Get-Text "AdvDangerHdr") 20 10 624 26 $fDanger (Get-DangerTextColor)
-    $script:adv_lblWarn1  = New-UiLabel (Get-Text "AdvWarn1") 20 38 624 20 $fWrn1 (Get-AccentOrangeColor)
-    $script:adv_lblWarn2  = New-UiLabel (Get-Text "AdvWarn2") 20 60 624 20 $fWrn2 (Get-PrimaryTextColor)
-    $script:adv_lblWarn3  = New-UiLabel (Get-Text "AdvWarn3") 20 80 624 20 $fWrn2 (Get-PrimaryTextColor)
+    # 1. Topo Centralizado: Zona de Perigo e Avisos (X=20..804 | W=784)
+    $script:adv_lblDanger = New-UiLabel (Get-Text "AdvDangerHdr") 20 8 784 28 $fDanger (Get-DangerTextColor)
+    $script:adv_lblWarn1  = New-UiLabel (Get-Text "AdvWarn1") 20 36 784 22 $fWrn1 (Get-AccentOrangeColor)
+    $script:adv_lblWarn2  = New-UiLabel (Get-Text "AdvWarn2") 20 58 784 20 $fWrn2 (Get-PrimaryTextColor)
+    $script:adv_lblWarn3  = New-UiLabel (Get-Text "AdvWarn3") 20 78 784 20 $fWrn2 (Get-PrimaryTextColor)
 
     # 2. Bloco 1: Endereco da Pool Solo + Botao Testar Latencia + Faixa de Resultado Espacada
-    $script:adv_lblPool   = New-UiLabel (Get-Text "AdvLblPool") 20 108 0 0 $fLbl (Get-PrimaryTextColor)
-    $script:adv_txtPool   = New-Object System.Windows.Forms.TextBox
+    $script:adv_lblPool = New-UiLabel (Get-Text "AdvLblPool") 20 106 784 20 $fLbl (Get-PrimaryTextColor)
+    $script:adv_lblPool.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
+
+    $script:adv_txtPool = New-Object System.Windows.Forms.TextBox
     $script:adv_txtPool.Text = $global:PoolUrl; $script:adv_txtPool.BorderStyle = "None"
-    $script:adv_txtPool.Location = New-Object System.Drawing.Point(25, 137); $script:adv_txtPool.Size = New-Object System.Drawing.Size(454, 19)
+    $script:adv_txtPool.Location = New-Object System.Drawing.Point(26, 137); $script:adv_txtPool.Size = New-Object System.Drawing.Size(586, 19)
     $script:adv_txtPool.Font = New-Object System.Drawing.Font("Consolas", 10.5)
 
     $script:adv_btnPing = New-Object System.Windows.Forms.Button
-    $script:adv_btnPing.Text = Get-Text "AdvBtnPing"; $script:adv_btnPing.Location = New-Object System.Drawing.Point(494, 132); $script:adv_btnPing.Size = New-Object System.Drawing.Size(150, 28)
+    $script:adv_btnPing.Text = Get-Text "AdvBtnPing"; $script:adv_btnPing.Location = New-Object System.Drawing.Point(628, 132); $script:adv_btnPing.Size = New-Object System.Drawing.Size(176, 28)
     $script:adv_btnPing.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
     Set-ObsidianButtonStyle $script:adv_btnPing $true
 
-    $script:adv_lblPingRes = New-UiLabel (Get-Text "AdvPingHint") 20 166 0 0 $fPing (Get-SecondaryTextColor)
+    $script:adv_lblPingRes = New-UiLabel (Get-Text "AdvPingHint") 20 166 784 20 $fPing (Get-SecondaryTextColor)
+    $script:adv_lblPingRes.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
     $script:adv_PingTier   = 0
 
     $script:adv_btnPing.Add_Click({
@@ -1919,77 +3445,87 @@ function Show-AdvancedConfig {
         $global:LogQueue.Enqueue("[SISTEMA] [LATENCIA] $($script:adv_lblPingRes.Text)")
     })
 
-    # 3. Bloco 2: Quadro Usuario Nobre -> Node Proprio (Y=194, H=132)
+    # 3. Bloco 2: Quadro Usuario Nobre -> Node Proprio (X=20..804 | W=784 | Y=196, H=146)
     $cardBg = Get-CardBgColor
-    $script:adv_lblNobleHdr = New-UiLabel (Get-Text "AdvNobleHdr") 30 200 0 0 $fCardHdr (Get-AccentOrangeColor) $cardBg
+    $script:adv_lblNobleHdr = New-UiLabel (Get-Text "AdvNobleHdr") 32 202 760 22 $fCardHdr (Get-AccentOrangeColor) $cardBg
+    $script:adv_lblNobleHdr.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 
     $script:adv_chkNode = New-Object System.Windows.Forms.CheckBox
     $script:adv_chkNode.Text = Get-Text "AdvNobleChk"
-    $script:adv_chkNode.Location = New-Object System.Drawing.Point(32, 225); $script:adv_chkNode.AutoSize = $true
+    $script:adv_chkNode.Location = New-Object System.Drawing.Point(34, 228); $script:adv_chkNode.AutoSize = $true
     $script:adv_chkNode.BackColor = $cardBg; $script:adv_chkNode.ForeColor = Get-PrimaryTextColor
     $script:adv_chkNode.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
     $script:adv_chkNode.Checked = $global:UseLocalNode
 
-    $script:adv_lblNobleTip = New-UiLabel (Get-Text "AdvNobleTip") 32 249 0 0 $fTip (Get-GoldTextColor) $cardBg
+    $script:adv_lblNobleTip = New-UiLabel (Get-Text "AdvNobleTip") 34 254 756 20 $fTip (Get-GoldTextColor) $cardBg
+    $script:adv_lblNobleTip.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 
-    $script:adv_lblNodeUrl  = New-UiLabel (Get-Text "AdvLblNodeUrl") 32 272 0 0 $fSub (Get-SecondaryTextColor) $cardBg
+    $script:adv_lblNodeUrl  = New-UiLabel (Get-Text "AdvLblNodeUrl") 34 281 418 18 $fSub (Get-SecondaryTextColor) $cardBg
+    $script:adv_lblNodeUrl.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
     $script:adv_txtNodeUrl  = New-Object System.Windows.Forms.TextBox
     $script:adv_txtNodeUrl.Text = $global:NodeRpcUrl; $script:adv_txtNodeUrl.BorderStyle = "None"
-    $script:adv_txtNodeUrl.Location = New-Object System.Drawing.Point(37, 297); $script:adv_txtNodeUrl.Size = New-Object System.Drawing.Size(326, 18)
+    $script:adv_txtNodeUrl.Location = New-Object System.Drawing.Point(39, 307); $script:adv_txtNodeUrl.Size = New-Object System.Drawing.Size(408, 18)
     $script:adv_txtNodeUrl.Font = New-Object System.Drawing.Font("Consolas", 10)
 
-    $script:adv_lblNodeAuth = New-UiLabel (Get-Text "AdvLblNodeAuth") 384 272 0 0 $fSub (Get-SecondaryTextColor) $cardBg
+    $script:adv_lblNodeAuth = New-UiLabel (Get-Text "AdvLblNodeAuth") 468 281 322 18 $fSub (Get-SecondaryTextColor) $cardBg
+    $script:adv_lblNodeAuth.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
     $script:adv_txtNodeAuth = New-Object System.Windows.Forms.TextBox
     $script:adv_txtNodeAuth.Text = $global:NodeRpcAuth; $script:adv_txtNodeAuth.BorderStyle = "None"
-    $script:adv_txtNodeAuth.Location = New-Object System.Drawing.Point(389, 297); $script:adv_txtNodeAuth.Size = New-Object System.Drawing.Size(238, 18)
+    $script:adv_txtNodeAuth.Location = New-Object System.Drawing.Point(473, 307); $script:adv_txtNodeAuth.Size = New-Object System.Drawing.Size(312, 18)
     $script:adv_txtNodeAuth.Font = New-Object System.Drawing.Font("Consolas", 10)
 
     # 4. Bloco 3: Parametros Extras + Checkbox Incluir --cpu-priority=1 + Quadro Usuario Hard
-    $script:adv_lblExtra = New-UiLabel (Get-Text "AdvLblExtra") 20 336 0 0 $fLbl (Get-PrimaryTextColor)
+    $script:adv_lblExtra = New-UiLabel (Get-Text "AdvLblExtra") 20 352 566 20 $fLbl (Get-PrimaryTextColor)
+    $script:adv_lblExtra.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 
     $initExtraText = if ($global:UseHardMode) { $global:ExtraArgs } else { Remove-HardFlagsFromExtra $global:ExtraArgs }
 
     $script:adv_chkPriority = New-Object System.Windows.Forms.CheckBox
     $script:adv_chkPriority.Text = Get-Text "AdvChkPriority"
-    $script:adv_chkPriority.Location = New-Object System.Drawing.Point(450, 335); $script:adv_chkPriority.AutoSize = $true
+    $script:adv_chkPriority.Location = New-Object System.Drawing.Point(596, 352); $script:adv_chkPriority.AutoSize = $true
     $script:adv_chkPriority.BackColor = Get-WindowBgColor; $script:adv_chkPriority.ForeColor = Get-AccentOrangeColor
     $script:adv_chkPriority.Font = New-Object System.Drawing.Font("Segoe UI", 9.25, [System.Drawing.FontStyle]::Bold)
     $script:adv_chkPriority.Checked = ($initExtraText -match '(?:^|\s)--cpu-priority(?:=\d+|\s+\d+)\b')
 
     $script:adv_txtExtra = New-Object System.Windows.Forms.TextBox
     $script:adv_txtExtra.Text = $initExtraText; $script:adv_txtExtra.BorderStyle = "None"
-    $script:adv_txtExtra.Location = New-Object System.Drawing.Point(25, 365); $script:adv_txtExtra.Size = New-Object System.Drawing.Size(614, 19)
+    $script:adv_txtExtra.Location = New-Object System.Drawing.Point(26, 383); $script:adv_txtExtra.Size = New-Object System.Drawing.Size(772, 19)
     $script:adv_txtExtra.Font = New-Object System.Drawing.Font("Consolas", 10.5)
 
-    $script:adv_lblHardHdr = New-UiLabel (Get-Text "AdvHardHdr") 30 404 0 0 $fCardHdr (Get-AccentOrangeColor) $cardBg
+    # Quadro Usuario Hard (X=20..804 | W=784 | Y=418, H=110)
+    $script:adv_lblHardHdr = New-UiLabel (Get-Text "AdvHardHdr") 32 424 760 22 $fCardHdr (Get-AccentOrangeColor) $cardBg
+    $script:adv_lblHardHdr.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 
     $script:adv_chkHard = New-Object System.Windows.Forms.CheckBox
     $script:adv_chkHard.Text = Get-Text "AdvHardChk"
-    $script:adv_chkHard.Location = New-Object System.Drawing.Point(32, 434); $script:adv_chkHard.AutoSize = $true
+    $script:adv_chkHard.Location = New-Object System.Drawing.Point(34, 456); $script:adv_chkHard.AutoSize = $true
     $script:adv_chkHard.BackColor = $cardBg; $script:adv_chkHard.ForeColor = Get-DangerTextColor
     $script:adv_chkHard.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
     $script:adv_chkHard.Checked = $global:UseHardMode
 
     $script:adv_btnCalcAff = New-Object System.Windows.Forms.Button
-    $script:adv_btnCalcAff.Text = Get-Text "AdvBtnCalcAff"; $script:adv_btnCalcAff.Location = New-Object System.Drawing.Point(286, 430); $script:adv_btnCalcAff.Size = New-Object System.Drawing.Size(166, 30)
+    $script:adv_btnCalcAff.Text = Get-Text "AdvBtnCalcAff"; $script:adv_btnCalcAff.Location = New-Object System.Drawing.Point(392, 452); $script:adv_btnCalcAff.Size = New-Object System.Drawing.Size(192, 30)
     $script:adv_btnCalcAff.Font = New-Object System.Drawing.Font("Segoe UI", 9.25, [System.Drawing.FontStyle]::Bold)
     $script:adv_btnCalcAff.Enabled = $global:UseHardMode
     Set-ObsidianButtonStyle $script:adv_btnCalcAff $true
     $script:adv_btnCalcAff.Add_Click({ Start-Process $global:UrlAffinityCalc })
 
     $script:adv_btnRecoverHard = New-Object System.Windows.Forms.Button
-    $script:adv_btnRecoverHard.Text = Get-Text "AdvBtnRecoverHard"; $script:adv_btnRecoverHard.Location = New-Object System.Drawing.Point(462, 430); $script:adv_btnRecoverHard.Size = New-Object System.Drawing.Size(170, 30)
+    $script:adv_btnRecoverHard.Text = Get-Text "AdvBtnRecoverHard"; $script:adv_btnRecoverHard.Location = New-Object System.Drawing.Point(596, 452); $script:adv_btnRecoverHard.Size = New-Object System.Drawing.Size(194, 30)
     $script:adv_btnRecoverHard.Font = New-Object System.Drawing.Font("Segoe UI", 9.25, [System.Drawing.FontStyle]::Bold)
     $script:adv_btnRecoverHard.Enabled = (-not [string]::IsNullOrWhiteSpace($global:SavedHardExtraArgs))
     Set-ObsidianButtonStyle $script:adv_btnRecoverHard $false
 
-    $script:adv_lblHardSub = New-UiLabel $(if ($global:UseHardMode) { Get-Text "AdvHardSubActive" } else { Get-Text "AdvHardSubDefault" }) 32 468 0 0 $fSub $(if ($global:UseHardMode) { Get-GoldTextColor } else { Get-SecondaryTextColor }) $cardBg
+    $script:adv_lblHardSub = New-UiLabel $(if ($global:UseHardMode) { Get-Text "AdvHardSubActive" } else { Get-Text "AdvHardSubDefault" }) 34 492 756 20 $fSub $(if ($global:UseHardMode) { Get-GoldTextColor } else { Get-SecondaryTextColor }) $cardBg
+    $script:adv_lblHardSub.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 
     # 5. Bloco 4: Visor Somente Visualizacao (Comando Completo) + Botoes Inferiores
-    $script:adv_lblPreview = New-UiLabel (Get-Text "AdvLblPreview") 20 508 0 0 $fLbl (Get-SecondaryTextColor)
+    $script:adv_lblPreview = New-UiLabel (Get-Text "AdvLblPreview") 20 538 784 20 $fLbl (Get-SecondaryTextColor)
+    $script:adv_lblPreview.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
+
     $script:adv_txtPreview = New-Object System.Windows.Forms.TextBox
     $script:adv_txtPreview.Multiline = $true; $script:adv_txtPreview.ReadOnly = $true; $script:adv_txtPreview.TabStop = $false; $script:adv_txtPreview.BorderStyle = "None"
-    $script:adv_txtPreview.Location = New-Object System.Drawing.Point(25, 537); $script:adv_txtPreview.Size = New-Object System.Drawing.Size(614, 72)
+    $script:adv_txtPreview.Location = New-Object System.Drawing.Point(26, 569); $script:adv_txtPreview.Size = New-Object System.Drawing.Size(772, 90)
     $script:adv_txtPreview.Font = New-Object System.Drawing.Font("Consolas", 9.75)
 
     $script:adv_SuppressHardPrompt   = $false
@@ -2021,7 +3557,7 @@ function Show-AdvancedConfig {
 
         $script:adv_lblHardSub.Text      = if ($isHard) { Get-Text "AdvHardSubActive" } else { Get-Text "AdvHardSubDefault" }
         $script:adv_lblHardSub.ForeColor = if ($isHard) { Get-GoldTextColor } else { Get-SecondaryTextColor }
-        $global:advForm.Invalidate()
+        $script:adv_canvas.Invalidate()
     }
 
     $script:adv_updatePreview = {
@@ -2102,33 +3638,33 @@ function Show-AdvancedConfig {
     & $script:adv_syncFieldStates
     & $script:adv_updatePreview
 
-    $global:advForm.Add_Paint({
+    $script:adv_canvas.Add_Paint({
         param($s, $e)
         $bCard   = New-Object System.Drawing.SolidBrush((Get-CardBgColor))
         $bVisor  = New-Object System.Drawing.SolidBrush((Get-VisorBgColor))
         $bDis    = New-Object System.Drawing.SolidBrush((Get-VisorDisabledBg))
         $pBronze = New-Object System.Drawing.Pen($global:ColorBronzeBorder, 1)
 
-        # Quadro Nobre (Y=194, H=132) e Quadro Hard (Y=398, H=100)
-        $e.Graphics.FillRectangle($bCard, 20, 194, 624, 132); $e.Graphics.DrawRectangle($pBronze, 20, 194, 623, 131)
-        $e.Graphics.FillRectangle($bCard, 20, 398, 624, 100); $e.Graphics.DrawRectangle($pBronze, 20, 398, 623, 99)
+        # Quadro Nobre (Y=196, H=146) e Quadro Hard (Y=418, H=110) com margens 20px esq/dir
+        $e.Graphics.FillRectangle($bCard, 20, 196, 784, 146); $e.Graphics.DrawRectangle($pBronze, 20, 196, 783, 145)
+        $e.Graphics.FillRectangle($bCard, 20, 418, 784, 110); $e.Graphics.DrawRectangle($pBronze, 20, 418, 783, 109)
 
         $isN = $script:adv_chkNode.Checked
         $bPoolBox = if ($isN) { $bDis } else { $bVisor }
         $bNodeBox = if ($isN) { $bVisor } else { $bDis }
 
         # Molduras dos campos de texto
-        $e.Graphics.FillRectangle($bPoolBox, 20, 132, 464, 28); $e.Graphics.DrawRectangle($pBronze, 20, 132, 463, 27)
-        $e.Graphics.FillRectangle($bNodeBox, 32, 293, 336, 26); $e.Graphics.DrawRectangle($pBronze, 32, 293, 335, 25)
-        $e.Graphics.FillRectangle($bNodeBox, 384, 293, 248, 26); $e.Graphics.DrawRectangle($pBronze, 384, 293, 247, 25)
-        $e.Graphics.FillRectangle($bVisor, 20, 360, 624, 28);   $e.Graphics.DrawRectangle($pBronze, 20, 360, 623, 27)
-        $e.Graphics.FillRectangle($bVisor, 20, 532, 624, 82);   $e.Graphics.DrawRectangle($pBronze, 20, 532, 623, 81)
+        $e.Graphics.FillRectangle($bPoolBox, 20, 132, 598, 28); $e.Graphics.DrawRectangle($pBronze, 20, 132, 597, 27)
+        $e.Graphics.FillRectangle($bNodeBox, 34, 303, 418, 26); $e.Graphics.DrawRectangle($pBronze, 34, 303, 417, 25)
+        $e.Graphics.FillRectangle($bNodeBox, 468, 303, 322, 26); $e.Graphics.DrawRectangle($pBronze, 468, 303, 321, 25)
+        $e.Graphics.FillRectangle($bVisor, 20, 378, 784, 28);   $e.Graphics.DrawRectangle($pBronze, 20, 378, 783, 27)
+        $e.Graphics.FillRectangle($bVisor, 20, 564, 784, 100);   $e.Graphics.DrawRectangle($pBronze, 20, 564, 783, 99)
 
         $bCard.Dispose(); $bVisor.Dispose(); $bDis.Dispose(); $pBronze.Dispose()
     })
 
     $script:adv_btnSave = New-Object System.Windows.Forms.Button
-    $script:adv_btnSave.Text = Get-Text "BtnSaveApply"; $script:adv_btnSave.Location = New-Object System.Drawing.Point(20, 628); $script:adv_btnSave.Size = New-Object System.Drawing.Size(196, 40)
+    $script:adv_btnSave.Text = Get-Text "BtnSaveApply"; $script:adv_btnSave.Location = New-Object System.Drawing.Point(20, 692); $script:adv_btnSave.Size = New-Object System.Drawing.Size(240, 38)
     $script:adv_btnSave.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
     Set-ObsidianButtonStyle $script:adv_btnSave $false
     $script:adv_btnSave.Add_Click({
@@ -2196,7 +3732,7 @@ function Show-AdvancedConfig {
     })
 
     $script:adv_btnRestore = New-Object System.Windows.Forms.Button
-    $script:adv_btnRestore.Text = Get-Text "BtnRestoreDef"; $script:adv_btnRestore.Location = New-Object System.Drawing.Point(234, 628); $script:adv_btnRestore.Size = New-Object System.Drawing.Size(196, 40)
+    $script:adv_btnRestore.Text = Get-Text "BtnRestoreDef"; $script:adv_btnRestore.Location = New-Object System.Drawing.Point(292, 692); $script:adv_btnRestore.Size = New-Object System.Drawing.Size(240, 38)
     $script:adv_btnRestore.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
     Set-ObsidianButtonStyle $script:adv_btnRestore $true
     $script:adv_btnRestore.Add_Click({
@@ -2228,12 +3764,13 @@ function Show-AdvancedConfig {
     })
 
     $script:adv_btnClose = New-Object System.Windows.Forms.Button
-    $script:adv_btnClose.Text = Get-Text "BtnCloseWin"; $script:adv_btnClose.Location = New-Object System.Drawing.Point(448, 628); $script:adv_btnClose.Size = New-Object System.Drawing.Size(196, 40)
+    $script:adv_btnClose.Text = Get-Text "BtnCloseWin"; $script:adv_btnClose.Location = New-Object System.Drawing.Point(564, 692); $script:adv_btnClose.Size = New-Object System.Drawing.Size(240, 38)
     $script:adv_btnClose.Font = New-Object System.Drawing.Font("Segoe UI", 10)
     Set-ObsidianButtonStyle $script:adv_btnClose $false; $script:adv_btnClose.Add_Click({ $global:advForm.Close() })
 
     $global:advForm.Tag = {
         $cBg = Get-CardBgColor
+        $script:adv_canvas.BackColor      = Get-WindowBgColor
         $script:adv_lblDanger.ForeColor   = Get-DangerTextColor
         $script:adv_lblWarn1.ForeColor    = Get-AccentOrangeColor
         $script:adv_lblWarn2.ForeColor    = Get-PrimaryTextColor
@@ -2270,10 +3807,11 @@ function Show-AdvancedConfig {
         Set-ObsidianButtonStyle $script:adv_btnSave $false
         Set-ObsidianButtonStyle $script:adv_btnRestore $true
         Set-ObsidianButtonStyle $script:adv_btnClose $false
+        $script:adv_canvas.Invalidate()
     }
 
     $global:advForm.Add_FormClosed({ $global:advForm = $null })
-    $global:advForm.Controls.AddRange(@(
+    $script:adv_canvas.Controls.AddRange(@(
         $script:adv_lblDanger, $script:adv_lblWarn1, $script:adv_lblWarn2, $script:adv_lblWarn3,
         $script:adv_lblPool, $script:adv_txtPool, $script:adv_btnPing, $script:adv_lblPingRes,
         $script:adv_lblNobleHdr, $script:adv_chkNode, $script:adv_lblNobleTip, $script:adv_lblNodeUrl, $script:adv_txtNodeUrl, $script:adv_lblNodeAuth, $script:adv_txtNodeAuth,
@@ -2282,9 +3820,11 @@ function Show-AdvancedConfig {
         $script:adv_lblPreview, $script:adv_txtPreview,
         $script:adv_btnSave, $script:adv_btnRestore, $script:adv_btnClose
     ))
+    $global:advForm.Controls.Add($script:adv_canvas)
     $global:advForm.ActiveControl = $script:adv_btnClose
     $global:advForm.Add_Shown({
         Set-WindowDarkTheme $global:advForm
+        $script:adv_chkPriority.Left = [Math]::Max(588, (804 - $script:adv_chkPriority.Width))
         $script:adv_txtPool.SelectionLength = 0
         $script:adv_txtNodeUrl.SelectionLength = 0
         $script:adv_txtNodeAuth.SelectionLength = 0
@@ -2325,7 +3865,7 @@ function Show-TtfStats {
 
     $global:statForm = New-Object System.Windows.Forms.Form
     $global:statForm.Text = "$($global:ShortVersion) - $(Get-Text 'TtfWinTitle')"
-    $global:statForm.Size = New-Object System.Drawing.Size(620, 436); $global:statForm.StartPosition = "CenterScreen"
+    $global:statForm.Size = New-Object System.Drawing.Size(700, 468); $global:statForm.StartPosition = "CenterScreen"
     $global:statForm.BackColor = Get-WindowBgColor; $global:statForm.FormBorderStyle = "FixedSingle"; $global:statForm.MaximizeBox = $false
     $global:statForm.ShowIcon = $true; $global:statForm.ShowInTaskbar = $true; $global:statForm.Icon = $global:AppIcon
 
@@ -2348,35 +3888,35 @@ function Show-TtfStats {
     } else { Get-Text "TtfPrizeUsdWait" }
     $remBlocksStr = (Get-RemainingHalvingBlocks).ToString("N0", $script:stat_numCulture)
 
-    $script:stat_lblPrizeHdr = New-UiLabel "$($global:BtcSym) $(Get-Text 'TtfPrizeHeader')" 21 18 270 22 $fCardHdr $colorBitcoin $cardBgCol
-    $script:stat_lblPrizeBtc = New-UiLabel (Get-Text "TtfPrizeBtc") 21 41 270 28 $fBigGold $colorGold $cardBgCol
-    $script:stat_lblPrizeUsd = New-UiLabel $prizeUsdText 21 71 270 21 $fBold11 $colorUsd $cardBgCol
-    $script:stat_lblDrawInfo = New-UiLabel (Get-Text "TtfDrawInfo") 21 95 270 19 $fSub95 $colorSubInfo $cardBgCol
-    $script:stat_lblHalving  = New-UiLabel "$(Get-Text 'TtfHalving1')$remBlocksStr$(Get-Text 'TtfHalving2')" 21 115 270 20 $fLink95 $colorSubInfo $cardBgCol
+    $script:stat_lblPrizeHdr = New-UiLabel "$($global:BtcSym) $(Get-Text 'TtfPrizeHeader')" 21 18 310 24 $fCardHdr $colorBitcoin $cardBgCol
+    $script:stat_lblPrizeBtc = New-UiLabel (Get-Text "TtfPrizeBtc") 21 43 310 28 $fBigGold $colorGold $cardBgCol
+    $script:stat_lblPrizeUsd = New-UiLabel $prizeUsdText 21 73 310 22 $fBold11 $colorUsd $cardBgCol
+    $script:stat_lblDrawInfo = New-UiLabel (Get-Text "TtfDrawInfo") 21 97 310 20 $fSub95 $colorSubInfo $cardBgCol
+    $script:stat_lblHalving  = New-UiLabel "$(Get-Text 'TtfHalving1')$remBlocksStr$(Get-Text 'TtfHalving2')" 21 118 310 22 $fLink95 $colorSubInfo $cardBgCol
     $script:stat_lblHalving.Cursor = [System.Windows.Forms.Cursors]::Hand; $script:stat_lblHalving.Add_Click({ Open-HalvingLink })
 
-    $script:stat_lblAvgHdr   = New-UiLabel "$($global:BoltSym) $(Get-Text 'TtfAvgHeader')" 313 18 270 22 $fCardHdr $colorBitcoin $cardBgCol
-    $script:stat_lblAvgSub   = New-UiLabel (Get-Text "TtfAvgSub") 313 40 270 18 $fSub95 $colorSubInfo $cardBgCol
-    $script:stat_lblAvgVal   = New-UiLabel $avgStr 313 62 270 30 $fAvgGold $colorGold $cardBgCol
-    $script:stat_lblCount    = New-UiLabel "$(Get-Text 'TtfCountLbl') $count" 313 107 270 24 $fBold11 $colorBitcoin $cardBgCol
+    $script:stat_lblAvgHdr   = New-UiLabel "$($global:BoltSym) $(Get-Text 'TtfAvgHeader')" 353 18 310 24 $fCardHdr $colorBitcoin $cardBgCol
+    $script:stat_lblAvgSub   = New-UiLabel (Get-Text "TtfAvgSub") 353 42 310 20 $fSub95 $colorSubInfo $cardBgCol
+    $script:stat_lblAvgVal   = New-UiLabel $avgStr 353 64 310 32 $fAvgGold $colorGold $cardBgCol
+    $script:stat_lblCount    = New-UiLabel "$(Get-Text 'TtfCountLbl') $count" 353 111 310 24 $fBold11 $colorBitcoin $cardBgCol
 
-    $script:stat_lblSoloTitle = New-UiLabel "$($global:BlockSym) $(Get-Text 'TtfSoloHeader')" 21 162 270 22 $fCardHdr $colorBitcoin $cardBgCol
-    $script:stat_lblSoloSub   = New-UiLabel (Get-Text "TtfSoloSub") 21 185 270 19 $fSub95 $colorSubInfo $cardBgCol
-    $script:stat_lblBestTitle = New-UiLabel "$($global:StarSym) $(Get-Text 'TtfBestLbl')" 313 162 270 22 $fCardHdr $colorBitcoin $cardBgCol
-    $script:stat_lblBestSub   = New-UiLabel (Get-Text "TtfBestSub") 313 185 270 19 $fSub95 $colorSubInfo $cardBgCol
+    $script:stat_lblSoloTitle = New-UiLabel "$($global:BlockSym) $(Get-Text 'TtfSoloHeader')" 21 170 310 24 $fCardHdr $colorBitcoin $cardBgCol
+    $script:stat_lblSoloSub   = New-UiLabel (Get-Text "TtfSoloSub") 21 195 310 20 $fSub95 $colorSubInfo $cardBgCol
+    $script:stat_lblBestTitle = New-UiLabel "$($global:StarSym) $(Get-Text 'TtfBestLbl')" 353 170 310 24 $fCardHdr $colorBitcoin $cardBgCol
+    $script:stat_lblBestSub   = New-UiLabel (Get-Text "TtfBestSub") 353 195 310 20 $fSub95 $colorSubInfo $cardBgCol
 
     $script:stat_fontRegular = New-Object System.Drawing.Font("Consolas", 10.5, [System.Drawing.FontStyle]::Regular)
     $script:stat_fontBold    = New-Object System.Drawing.Font("Consolas", 11, [System.Drawing.FontStyle]::Bold)
     $script:stat_fontNoData  = New-Object System.Drawing.Font("Consolas", 9.5, [System.Drawing.FontStyle]::Regular)
 
     $script:stat_txtSolo = New-Object System.Windows.Forms.RichTextBox
-    $script:stat_txtSolo.Multiline = $true; $script:stat_txtSolo.BorderStyle = "None"; $script:stat_txtSolo.Location = New-Object System.Drawing.Point(31, 215)
-    $script:stat_txtSolo.Size = New-Object System.Drawing.Size(250, 76); $script:stat_txtSolo.ReadOnly = $true; $script:stat_txtSolo.TabStop = $false; $script:stat_txtSolo.ScrollBars = "None"
+    $script:stat_txtSolo.Multiline = $true; $script:stat_txtSolo.BorderStyle = "None"; $script:stat_txtSolo.Location = New-Object System.Drawing.Point(32, 228)
+    $script:stat_txtSolo.Size = New-Object System.Drawing.Size(288, 94); $script:stat_txtSolo.ReadOnly = $true; $script:stat_txtSolo.TabStop = $false; $script:stat_txtSolo.ScrollBars = "None"
     $script:stat_txtSolo.Cursor = [System.Windows.Forms.Cursors]::Hand; $script:stat_txtSolo.Font = $script:stat_fontRegular
 
     $script:stat_txtBest = New-Object System.Windows.Forms.RichTextBox
-    $script:stat_txtBest.Multiline = $true; $script:stat_txtBest.BorderStyle = "None"; $script:stat_txtBest.Location = New-Object System.Drawing.Point(323, 215)
-    $script:stat_txtBest.Size = New-Object System.Drawing.Size(250, 76); $script:stat_txtBest.ReadOnly = $true; $script:stat_txtBest.TabStop = $false; $script:stat_txtBest.ScrollBars = "None"
+    $script:stat_txtBest.Multiline = $true; $script:stat_txtBest.BorderStyle = "None"; $script:stat_txtBest.Location = New-Object System.Drawing.Point(364, 228)
+    $script:stat_txtBest.Size = New-Object System.Drawing.Size(288, 94); $script:stat_txtBest.ReadOnly = $true; $script:stat_txtBest.TabStop = $false; $script:stat_txtBest.ScrollBars = "None"
     $script:stat_txtBest.Font = $script:stat_fontRegular
 
     $script:stat_populateVisors = {
@@ -2423,24 +3963,24 @@ function Show-TtfStats {
         $bVisor  = New-Object System.Drawing.SolidBrush((Get-VisorBgColor))
         $pBronze = New-Object System.Drawing.Pen($global:ColorBronzeBorder, 1)
 
-        $e.Graphics.FillRectangle($bCard, 20, 14, 272, 130);  $e.Graphics.DrawRectangle($pBronze, 20, 14, 271, 129)
-        $e.Graphics.FillRectangle($bCard, 312, 14, 272, 130); $e.Graphics.DrawRectangle($pBronze, 312, 14, 271, 129)
-        $e.Graphics.DrawLine($pBronze, 334, 100, 562, 100)
+        $e.Graphics.FillRectangle($bCard, 20, 14, 312, 136);  $e.Graphics.DrawRectangle($pBronze, 20, 14, 311, 135)
+        $e.Graphics.FillRectangle($bCard, 352, 14, 312, 136); $e.Graphics.DrawRectangle($pBronze, 352, 14, 311, 135)
+        $e.Graphics.DrawLine($pBronze, 374, 104, 642, 104)
 
-        $e.Graphics.FillRectangle($bCard, 20, 158, 272, 154);  $e.Graphics.DrawRectangle($pBronze, 20, 158, 271, 153)
-        $e.Graphics.FillRectangle($bCard, 312, 158, 272, 154); $e.Graphics.DrawRectangle($pBronze, 312, 158, 271, 153)
+        $e.Graphics.FillRectangle($bCard, 20, 164, 312, 178);  $e.Graphics.DrawRectangle($pBronze, 20, 164, 311, 177)
+        $e.Graphics.FillRectangle($bCard, 352, 164, 312, 178); $e.Graphics.DrawRectangle($pBronze, 352, 164, 311, 177)
 
-        $e.Graphics.FillRectangle($bVisor, 30, 210, 252, 86);  $e.Graphics.DrawRectangle($pBronze, 30, 210, 251, 85)
-        $e.Graphics.FillRectangle($bVisor, 322, 210, 252, 86); $e.Graphics.DrawRectangle($pBronze, 322, 210, 251, 85)
+        $e.Graphics.FillRectangle($bVisor, 30, 222, 292, 106);  $e.Graphics.DrawRectangle($pBronze, 30, 222, 291, 105)
+        $e.Graphics.FillRectangle($bVisor, 362, 222, 292, 106); $e.Graphics.DrawRectangle($pBronze, 362, 222, 291, 105)
         $bCard.Dispose(); $bVisor.Dispose(); $pBronze.Dispose()
     })
 
     $script:stat_btnSave = New-Object System.Windows.Forms.Button
-    $script:stat_btnSave.Text = Get-Text "BtnSaveImg"; $script:stat_btnSave.Location = New-Object System.Drawing.Point(20, 332); $script:stat_btnSave.Size = New-Object System.Drawing.Size(160, 40)
+    $script:stat_btnSave.Text = Get-Text "BtnSaveImg"; $script:stat_btnSave.Location = New-Object System.Drawing.Point(20, 362); $script:stat_btnSave.Size = New-Object System.Drawing.Size(165, 40)
     $script:stat_btnSave.Font = New-Object System.Drawing.Font("Segoe UI", 10); Set-ObsidianButtonStyle $script:stat_btnSave $false
 
     $script:stat_btnReset = New-Object System.Windows.Forms.Button
-    $script:stat_btnReset.Text = Get-Text "BtnResetTtf"; $script:stat_btnReset.Location = New-Object System.Drawing.Point(222, 332); $script:stat_btnReset.Size = New-Object System.Drawing.Size(160, 40)
+    $script:stat_btnReset.Text = Get-Text "BtnResetTtf"; $script:stat_btnReset.Location = New-Object System.Drawing.Point(260, 362); $script:stat_btnReset.Size = New-Object System.Drawing.Size(165, 40)
     $script:stat_btnReset.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold); Set-ObsidianButtonStyle $script:stat_btnReset $true
     $script:stat_btnReset.Add_Click({
         $ans = [System.Windows.Forms.MessageBox]::Show((Get-Text "TtfResetConfirm"), "$($global:ShortVersion)", [System.Windows.Forms.MessageBoxButtons]::OKCancel, [System.Windows.Forms.MessageBoxIcon]::Warning)
@@ -2451,7 +3991,7 @@ function Show-TtfStats {
     })
 
     $script:stat_btnClose = New-Object System.Windows.Forms.Button
-    $script:stat_btnClose.Text = Get-Text "BtnClose"; $script:stat_btnClose.Location = New-Object System.Drawing.Point(424, 332); $script:stat_btnClose.Size = New-Object System.Drawing.Size(160, 40)
+    $script:stat_btnClose.Text = Get-Text "BtnClose"; $script:stat_btnClose.Location = New-Object System.Drawing.Point(499, 362); $script:stat_btnClose.Size = New-Object System.Drawing.Size(165, 40)
     $script:stat_btnClose.Font = New-Object System.Drawing.Font("Segoe UI", 10); Set-ObsidianButtonStyle $script:stat_btnClose $false
     $script:stat_btnClose.Add_Click({ $global:statForm.Close() })
 
@@ -2516,7 +4056,7 @@ function Invoke-BlockAlert {
 
     $global:alertForm = New-Object System.Windows.Forms.Form
     $global:alertForm.Text = "$($global:ShortVersion) - $(Get-Text 'AlertWinTitle')"
-    $global:alertForm.Size = New-Object System.Drawing.Size(580, 380); $global:alertForm.StartPosition = "CenterScreen"
+    $global:alertForm.Size = New-Object System.Drawing.Size(680, 405); $global:alertForm.StartPosition = "CenterScreen"
     $global:alertForm.BackColor = Get-WindowBgColor; $global:alertForm.FormBorderStyle = "FixedSingle"; $global:alertForm.MaximizeBox = $false
     $global:alertForm.ShowIcon = $true; $global:alertForm.ShowInTaskbar = $true; $global:alertForm.Icon = $global:AppIcon
 
@@ -2524,12 +4064,13 @@ function Invoke-BlockAlert {
     $infoText = $(if ($blockHeight) { "$(Get-Text 'AlertBlockHeight') $blockHeight$nl" } else { "" }) +
                 "$(Get-Text 'AlertCheckWallet') $q$cleanWallet$q$nl$(Get-Text 'AlertRewardInfo')$nl$(Get-Text 'AlertLogInfo') $($q)BLOCK_FOUND_LOG.txt$($q) $(Get-Text 'AlertInFolder')"
 
-    $script:alrt_lblTitle = New-UiLabel (Get-Text "AlertHeader") 110 20 0 0 (New-Object System.Drawing.Font("Segoe UI", 16, [System.Drawing.FontStyle]::Bold)) (Get-AccentOrangeColor)
-    $script:alrt_lblInfo  = New-UiLabel $infoText 20 62 0 0 (New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Regular)) (Get-PrimaryTextColor)
+    $script:alrt_lblTitle = New-UiLabel (Get-Text "AlertHeader") 20 14 624 34 (New-Object System.Drawing.Font("Segoe UI", 16, [System.Drawing.FontStyle]::Bold)) (Get-AccentOrangeColor)
+    $script:alrt_lblInfo  = New-UiLabel $infoText 20 56 0 0 (New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Regular)) (Get-PrimaryTextColor)
+    $script:alrt_lblInfo.MaximumSize = New-Object System.Drawing.Size(624, 0)
 
     $script:alrt_txtDetails = New-Object System.Windows.Forms.TextBox
     $script:alrt_txtDetails.Text = $bLine; $script:alrt_txtDetails.Multiline = $true; $script:alrt_txtDetails.BorderStyle = "None"
-    $script:alrt_txtDetails.Location = New-Object System.Drawing.Point(25, 175); $script:alrt_txtDetails.Size = New-Object System.Drawing.Size(510, 65)
+    $script:alrt_txtDetails.Location = New-Object System.Drawing.Point(25, 195); $script:alrt_txtDetails.Size = New-Object System.Drawing.Size(614, 68)
     $script:alrt_txtDetails.ReadOnly = $true; $script:alrt_txtDetails.TabStop = $false
     $script:alrt_txtDetails.BackColor = Get-VisorBgColor; $script:alrt_txtDetails.ForeColor = Get-GreenTextColor
     $script:alrt_txtDetails.Font = New-Object System.Drawing.Font("Consolas", 11)
@@ -2538,16 +4079,16 @@ function Invoke-BlockAlert {
         param($s, $e)
         $bFill = New-Object System.Drawing.SolidBrush((Get-VisorBgColor))
         $pBronze = New-Object System.Drawing.Pen($global:ColorBronzeBorder, 1)
-        $e.Graphics.FillRectangle($bFill, 20, 170, 520, 75); $e.Graphics.DrawRectangle($pBronze, 20, 170, 519, 74)
+        $e.Graphics.FillRectangle($bFill, 20, 190, 624, 78); $e.Graphics.DrawRectangle($pBronze, 20, 190, 623, 77)
         $bFill.Dispose(); $pBronze.Dispose()
     })
 
     $script:alrt_btnSave = New-Object System.Windows.Forms.Button
-    $script:alrt_btnSave.Text = Get-Text "BtnSaveImg"; $script:alrt_btnSave.Location = New-Object System.Drawing.Point(20, 275); $script:alrt_btnSave.Size = New-Object System.Drawing.Size(140, 40)
+    $script:alrt_btnSave.Text = Get-Text "BtnSaveImg"; $script:alrt_btnSave.Location = New-Object System.Drawing.Point(20, 292); $script:alrt_btnSave.Size = New-Object System.Drawing.Size(150, 40)
     $script:alrt_btnSave.Font = New-Object System.Drawing.Font("Segoe UI", 10); Set-ObsidianButtonStyle $script:alrt_btnSave $false
 
     $script:alrt_btnClose = New-Object System.Windows.Forms.Button
-    $script:alrt_btnClose.Text = Get-Text "BtnCelebrate"; $script:alrt_btnClose.Location = New-Object System.Drawing.Point(400, 275); $script:alrt_btnClose.Size = New-Object System.Drawing.Size(140, 40)
+    $script:alrt_btnClose.Text = Get-Text "BtnCelebrate"; $script:alrt_btnClose.Location = New-Object System.Drawing.Point(494, 292); $script:alrt_btnClose.Size = New-Object System.Drawing.Size(150, 40)
     $script:alrt_btnClose.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold); Set-ObsidianButtonStyle $script:alrt_btnClose $false
     $script:alrt_btnClose.Add_Click({
         if ($null -ne $global:SoundPlayer) { try { $global:SoundPlayer.Stop() } catch {} }
@@ -2582,9 +4123,9 @@ function Invoke-BlockAlert {
     $global:alertForm.Show()
 }
 
-# ============================================================
-# API DO BITCOIN (COINGECKO) + DOLAR/EURO OFICIAL (AWESOMEAPI)
-# ============================================================
+# ===============================================================
+# API DO BITCOIN (COINGECKO) + DOLAR/EURO COMERCIAL (MULTI-FONTE)
+# ===============================================================
 function Update-FiatMenuLabel {
     if ($null -eq $global:usdBrlPriceItem) { return }
     $valStr = if ($global:Language -eq "PT") { $global:LastUsdBrlFormatted } else { $global:LastUsdEurFormatted }
@@ -2595,46 +4136,106 @@ function Update-FiatMenuLabel {
     }
 }
 
+$global:LastUsdBrlValue = 0.0
+$global:LastUsdEurValue = 0.0
+
+function Set-FiatFormattedValues {
+    param([double]$BrlRate, [double]$EurRate)
+    if ($BrlRate -gt 0) {
+        $global:LastUsdBrlValue     = $BrlRate
+        $global:LastUsdBrlFormatted = $BrlRate.ToString("N2", [System.Globalization.CultureInfo]::GetCultureInfo("pt-BR"))
+    }
+    if ($EurRate -gt 0) {
+        $global:LastUsdEurValue     = $EurRate
+        $numCult = if ($global:Language -eq "EN") { [System.Globalization.CultureInfo]::InvariantCulture } else { [System.Globalization.CultureInfo]::GetCultureInfo("pt-BR") }
+        $global:LastUsdEurFormatted = $EurRate.ToString("N2", $numCult)
+    }
+    Update-FiatMenuLabel
+}
+
 function Update-UsdBrlPrice {
-    if (-not (Test-InternetConnected)) { return }
+    if (-not (Test-InternetConnected)) { return $false }
+    $brlVal = 0.0; $eurVal = 0.0
+
+    # Fallback 1: Frankfurter (Taxa de referencia BCE - gratuita, sem chave)
     try {
-        $rawFiat = Fetch-UrlTextContent $global:FiatPriceUrl
-        if (-not [string]::IsNullOrWhiteSpace($rawFiat)) {
-            $jFiat = $rawFiat | ConvertFrom-Json
-            if (($null -ne $jFiat.USDBRL) -and ($null -ne $jFiat.USDBRL.bid)) {
-                $brlVal = [double]::Parse([string]$jFiat.USDBRL.bid, [System.Globalization.CultureInfo]::InvariantCulture)
-                $global:LastUsdBrlFormatted = $brlVal.ToString("N2", [System.Globalization.CultureInfo]::GetCultureInfo("pt-BR"))
-            }
-            if (($null -ne $jFiat.USDEUR) -and ($null -ne $jFiat.USDEUR.bid)) {
-                $eurVal = [double]::Parse([string]$jFiat.USDEUR.bid, [System.Globalization.CultureInfo]::InvariantCulture)
-                $numCult = if ($global:Language -eq "EN") { [System.Globalization.CultureInfo]::InvariantCulture } else { [System.Globalization.CultureInfo]::GetCultureInfo("pt-BR") }
-                $global:LastUsdEurFormatted = $eurVal.ToString("N2", $numCult)
-            }
-            Update-FiatMenuLabel
+        $raw1 = Fetch-UrlTextContent "https://api.frankfurter.app/latest?from=USD&to=BRL,EUR"
+        if (-not [string]::IsNullOrWhiteSpace($raw1) -and $raw1.Trim().StartsWith("{")) {
+            $j1 = $raw1 | ConvertFrom-Json
+            if (($null -ne $j1.rates) -and ($null -ne $j1.rates.BRL)) { $brlVal = [double]$j1.rates.BRL }
+            if (($null -ne $j1.rates) -and ($null -ne $j1.rates.EUR)) { $eurVal = [double]$j1.rates.EUR }
         }
     } catch {}
+
+    # Fallback 2: Open ER-API (Fallback comercial gratuito)
+    if (($brlVal -le 0) -or ($eurVal -le 0)) {
+        try {
+            $raw2 = Fetch-UrlTextContent "https://open.er-api.com/v6/latest/USD"
+            if (-not [string]::IsNullOrWhiteSpace($raw2) -and $raw2.Trim().StartsWith("{")) {
+                $j2 = $raw2 | ConvertFrom-Json
+                if (($brlVal -le 0) -and ($null -ne $j2.rates) -and ($null -ne $j2.rates.BRL)) { $brlVal = [double]$j2.rates.BRL }
+                if (($eurVal -le 0) -and ($null -ne $j2.rates) -and ($null -ne $j2.rates.EUR)) { $eurVal = [double]$j2.rates.EUR }
+            }
+        } catch {}
+    }
+
+    # Fallback 3: AwesomeAPI (Fallback legado)
+    if (($brlVal -le 0) -or ($eurVal -le 0)) {
+        try {
+            $raw3 = Fetch-UrlTextContent $global:FiatPriceUrl
+            if (-not [string]::IsNullOrWhiteSpace($raw3) -and $raw3.Trim().StartsWith("{")) {
+                $j3 = $raw3 | ConvertFrom-Json
+                if (($brlVal -le 0) -and ($null -ne $j3.USDBRL) -and ($null -ne $j3.USDBRL.bid)) {
+                    $brlVal = [double]::Parse([string]$j3.USDBRL.bid, [System.Globalization.CultureInfo]::InvariantCulture)
+                }
+                if (($eurVal -le 0) -and ($null -ne $j3.USDEUR) -and ($null -ne $j3.USDEUR.bid)) {
+                    $eurVal = [double]::Parse([string]$j3.USDEUR.bid, [System.Globalization.CultureInfo]::InvariantCulture)
+                }
+            }
+        } catch {}
+    }
+
+    if (($brlVal -gt 0) -or ($eurVal -gt 0)) {
+        Set-FiatFormattedValues $brlVal $eurVal
+        return $true
+    }
+    return $false
 }
 
 function Update-BtcPrice {
+    if ($global:BgPriceBusy) { return }
     if (-not (Test-InternetConnected)) { return }
-    try {
-        $url = $global:BtcPriceUrl + "&t=" + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()
-        $req = [System.Net.WebRequest]::Create($url)
-        $req.Method = "GET"; $req.Timeout = 2500; $req.UserAgent = "MinerIsma/2.2.0"
-        $res = $req.GetResponse(); $stream = $res.GetResponseStream()
-        $reader = New-Object System.IO.StreamReader($stream)
-        $jsonText = $reader.ReadToEnd()
-        $reader.Close(); $stream.Close(); $res.Close()
+    try { Initialize-AsyncPriceClient } catch {}
+    if ($null -eq $global:PriceWc) { return }
 
-        $json = $jsonText | ConvertFrom-Json
-        if ($json.bitcoin.usd) {
-            $price = [double]$json.bitcoin.usd
-            $global:LastBtcUsdValue = $price
-            $global:LastBtcUsdFormatted = $price.ToString("N2", [System.Globalization.CultureInfo]::InvariantCulture)
-            $global:btcPriceItem.Text = Get-BtcLineText "BtcNowPrefix" $global:LastBtcUsdFormatted
+    $global:BgPriceBusy = $true
+    $global:BgPriceStartedAt = Get-Date
+    $url = $global:BtcPriceUrl + "&t=" + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()
+    try {
+        if ($global:PriceWc.IsBusy) {
+            try { $global:PriceWc.CancelAsync() } catch {}
         }
-    } catch {}
-    Update-UsdBrlPrice
+        $global:PriceWc.DownloadStringAsync([System.Uri]$url)
+    } catch {
+        $global:BgPriceBusy = $false
+        try {
+            $req = [System.Net.WebRequest]::Create($url)
+            $req.Method = "GET"; $req.Timeout = 2500; $req.UserAgent = "MinerIsma/2.3.0"
+            $res = $req.GetResponse(); $stream = $res.GetResponseStream()
+            $reader = New-Object System.IO.StreamReader($stream)
+            $jsonText = $reader.ReadToEnd()
+            $reader.Close(); $stream.Close(); $res.Close()
+            $json = $jsonText | ConvertFrom-Json
+            if ($json.bitcoin.usd) {
+                $price = [double]$json.bitcoin.usd
+                $global:LastBtcUsdValue = $price
+                $global:LastBtcUsdFormatted = $price.ToString("N2", [System.Globalization.CultureInfo]::InvariantCulture)
+                if ($null -ne $global:btcPriceItem) {
+                    $global:btcPriceItem.Text = Get-BtcLineText "BtcNowPrefix" $global:LastBtcUsdFormatted
+                }
+            }
+        } catch {}
+    }
 }
 
 function New-TrayIcon {
@@ -2692,8 +4293,84 @@ $global:notifyIcon.Icon = $global:AppIcon
 $global:notifyIcon.Text = "$($global:ShortVersion)" + [Environment]::NewLine + (Get-Text "TrayWaitStart")
 $global:notifyIcon.Visible = $true
 
-$global:logForm = New-Object System.Windows.Forms.Form
-$global:logForm.Text = "$($global:ShortVersion) - Console"; $global:logForm.Size = New-Object System.Drawing.Size(900, 520)
+# --- Indicador de carregamento inicial (Funcao Loading) ---
+$global:AppLoading         = $true
+$global:LoadingDurationSec = 20
+$global:LoadingEndAt       = $null
+$global:LoadingFrame       = 0
+$global:LoadingSpinChars   = @(
+    [string][char]0x27F3,  # ⟳ (horaria)
+    [string][char]0x21BB   # ↻ (horaria)
+)
+[ObsidianMenuColors]::IsLoading   = $true
+[ObsidianMenuColors]::LoadingChar = $global:LoadingSpinChars[0]
+
+function Get-LoadingSuffix {
+    if (-not $global:AppLoading) { return "" }
+    $ch = $global:LoadingSpinChars[$global:LoadingFrame % $global:LoadingSpinChars.Count]
+    return "  $ch"
+}
+
+function Update-LoadingUi {
+    if (-not $global:AppLoading) { return }
+    if ($null -eq $global:LoadingEndAt) {
+        $global:LoadingEndAt = (Get-Date).AddSeconds($global:LoadingDurationSec)
+    }
+    if ((Get-Date) -ge $global:LoadingEndAt) {
+        Stop-AppLoading
+        return
+    }
+    $global:LoadingFrame++
+    $ch     = $global:LoadingSpinChars[$global:LoadingFrame % $global:LoadingSpinChars.Count]
+    $suffix = "  $ch"
+
+    try {
+        [ObsidianMenuColors]::IsLoading   = $true
+        [ObsidianMenuColors]::LoadingChar = $ch
+        if (($null -ne $menu) -and $menu.Visible) {
+            $menu.Invalidate()
+        }
+    } catch {}
+
+    try {
+        if ($null -ne $global:logForm -and -not $global:logForm.IsDisposed) {
+            $wMask = Format-MaskedWallet $global:Wallet
+            $global:logForm.Text = "$($global:ShortVersion) - Console | Carteira: $wMask$suffix"
+        }
+    } catch {}
+
+    try {
+        if ($null -ne $global:walletForm -and -not $global:walletForm.IsDisposed) {
+            $global:walletForm.Text = "$($global:ShortVersion) - $(Get-Text 'WalletWinTitle')$suffix"
+        }
+    } catch {}
+}
+
+function Stop-AppLoading {
+    if (-not $global:AppLoading) { return }
+    $global:AppLoading   = $false
+    $global:LoadingEndAt = $null
+    try {
+        [ObsidianMenuColors]::IsLoading = $false
+        if (($null -ne $menu) -and $menu.Visible) {
+            $menu.Invalidate()
+        }
+    } catch {}
+    try {
+        if ($null -ne $global:logForm -and -not $global:logForm.IsDisposed) {
+            $wMask = Format-MaskedWallet $global:Wallet
+            $global:logForm.Text = "$($global:ShortVersion) - Console | Carteira: $wMask"
+        }
+    } catch {}
+    try {
+        if ($null -ne $global:walletForm -and -not $global:walletForm.IsDisposed) {
+            $global:walletForm.Text = "$($global:ShortVersion) - $(Get-Text 'WalletWinTitle')"
+        }
+    } catch {}
+}
+
+$global:logForm = New-Object NonStealingForm
+$global:logForm.Text = "$($global:ShortVersion) - Console | Carteira: $(Format-MaskedWallet $global:Wallet)$(Get-LoadingSuffix)"; $global:logForm.Size = New-Object System.Drawing.Size(900, 520)
 $global:logForm.StartPosition = "CenterScreen"; $global:logForm.ShowIcon = $true; $global:logForm.ShowInTaskbar = $true
 $global:logForm.BackColor = Get-WindowBgColor; $global:logForm.Icon = $global:AppIcon
 
@@ -2733,13 +4410,29 @@ $global:logForm.Add_FormClosing({
 function Toggle-LogWindow {
     param([bool]$KeepMenuFocus = $false)
     if ($global:Visible) {
-        $global:Visible = $false; $global:logForm.Hide()
+        $global:Visible = $false
+        $global:logForm.Hide()
     } else {
-        $global:Visible = $true; $global:logForm.Show(); Set-WindowDarkTheme $global:logForm
-        if ($global:logForm.WindowState -eq "Minimized") { $global:logForm.WindowState = "Normal" }
+        $global:Visible = $true
+        $global:logForm.SuppressActivation = $KeepMenuFocus
+        $global:logForm.Show()
+        if ($global:logForm.WindowState -eq "Minimized") {
+            if ($KeepMenuFocus) { [ProcCtl]::ShowWindow($global:logForm.Handle, 4) | Out-Null }
+            else { $global:logForm.WindowState = "Normal" }
+        }
+        Set-WindowDarkTheme $global:logForm
+        [ProcCtl]::SetWindowPos($global:logForm.Handle, [IntPtr](-1), 0, 0, 0, 0, 0x0013) | Out-Null
+        [ProcCtl]::SetWindowPos($global:logForm.Handle, [IntPtr](-2), 0, 0, 0, 0, 0x0013) | Out-Null
         $global:logBox.SelectionStart = $global:logBox.TextLength; $global:logBox.ScrollToCaret()
         $global:logScrollBar.Invalidate()
+        $global:logForm.SuppressActivation = $false
         if (-not $KeepMenuFocus) { $global:logForm.Activate() }
+    }
+    if ($KeepMenuFocus -and ($null -ne $menu) -and $menu.Visible) {
+        try {
+            [ProcCtl]::SetForegroundWindow($menu.Handle) | Out-Null
+            $menu.Focus() | Out-Null
+        } catch {}
     }
 }
 
@@ -2790,11 +4483,18 @@ function Set-PulseMode {
     param([string]$ModeName, [int]$ActiveMins, [int]$PauseMins)
     if ($global:PulseMode -eq $ModeName) {
         Disable-PulseMode $false
-        if ($global:IsPaused) { Invoke-ResumeMining $false }
+        if ($global:IsPaused -and (-not $global:TimerPausedBySchedule) -and (-not $global:ManualPauseActive)) { Invoke-ResumeMining $false }
         return
     }
     $global:PulseMode = $ModeName; $global:PulseActiveMins = $ActiveMins; $global:PulsePauseMins = $PauseMins
     Save-MinerConfig
+    if ($null -ne $global:itemPulse1) { $global:itemPulse1.Checked = ($global:PulseMode -eq "2hx5") }
+    if ($null -ne $global:itemPulse2) { $global:itemPulse2.Checked = ($global:PulseMode -eq "4hx5") }
+    if ($global:IsPaused -and ($global:TimerPausedBySchedule -or $global:ManualPauseActive)) {
+        $global:PulseNextSwitch = $null
+        $global:LogQueue.Enqueue("[SISTEMA] Modo Pulsar ($ModeName) ATIVADO (aguardando retomada da mineracao para iniciar ciclo).")
+        return
+    }
     if ($global:IsPaused) {
         if ($null -eq $global:CurrentProc -or $global:CurrentProc.HasExited) {
             $global:IsPaused = $false; $global:PauseResumeAt = $null
@@ -2806,8 +4506,6 @@ function Set-PulseMode {
             $global:TtfLogAllowedAt = (Get-Date).AddSeconds($global:TtfWarmupSeconds)
         }
     }
-    if ($null -ne $global:itemPulse1) { $global:itemPulse1.Checked = ($global:PulseMode -eq "2hx5") }
-    if ($null -ne $global:itemPulse2) { $global:itemPulse2.Checked = ($global:PulseMode -eq "4hx5") }
     $global:PulseNextSwitch = (Get-Date).AddMinutes($ActiveMins)
     $nextPauseStr = $global:PulseNextSwitch.ToString("HH:mm")
     $global:notifyIcon.Text = "$($global:ShortVersion)" + [Environment]::NewLine + "$($global:CurrentThreads) Threads | Pulsar $ModeName"
@@ -2816,6 +4514,7 @@ function Set-PulseMode {
 
 function Set-MinerPause {
     param([int]$Minutes = 0)
+    $global:ManualPauseActive = $true
     if ($global:PulseMode -ne "") { $global:PulseNextSwitch = $null }
     if (-not $global:IsPaused) { Suspend-MinerProcess; $global:IsPaused = $true }
     $global:itemPause.Text = Get-Text "MenuResume"
@@ -2834,6 +4533,37 @@ function Set-MinerPause {
 function Invoke-ResumeMining {
     param([bool]$Auto = $false)
     if (-not $global:IsPaused) { return }
+    $global:ManualPauseActive = $false
+
+    if ($global:TimerEnabled -and (Test-WalletConfigured) -and (-not $global:ConfigTamperDetected)) {
+        $slotNow = Get-ActiveTimerSlot (Get-Date)
+        if ($slotNow.Action -eq "PAUSE") {
+            $global:IsPaused              = $true
+            $global:PauseResumeAt         = $null
+            $global:TimerPausedBySchedule = $true
+            $global:TimerPendingApply     = $false
+            $global:LastTimerSlotId       = $slotNow.Id
+            $global:itemPause.Text        = Get-Text "MenuResume"
+            $endTag = if (-not [string]::IsNullOrWhiteSpace($slotNow.EndTime)) { " ($($slotNow.EndTime))" } else { "" }
+            $global:notifyIcon.Text       = "$($global:ShortVersion)" + [Environment]::NewLine + "$(Get-Text 'TmrTrayPaused')$endTag"
+            $global:LogQueue.Enqueue("[SISTEMA] [TIMER] $(Get-Text 'TmrTrayPaused') ($($slotNow.Label)$endTag).")
+            if (-not $Auto) {
+                try { $global:notifyIcon.ShowBalloonTip(3000, "$($global:ShortVersion)", (Get-Text "TmrTrayPaused"), [System.Windows.Forms.ToolTipIcon]::Info) } catch {}
+            }
+            return
+        }
+        $global:TimerPausedBySchedule = $false
+        if ($global:TimerPendingApply -or ($slotNow.Id -ne $global:LastTimerSlotId)) {
+            $global:TimerPendingApply = $false
+            $global:IsPaused          = $false
+            $global:PauseResumeAt     = $null
+            $global:itemPause.Text    = Get-Text "MenuPause"
+            Invoke-ApplyTimerSchedule -Force $true
+            return
+        }
+    }
+
+    $global:TimerPausedBySchedule = $false
     $global:IsPaused = $false; $global:PauseResumeAt = $null
     $global:TtfLogAllowedAt = (Get-Date).AddSeconds($global:TtfWarmupSeconds)
     $global:itemPause.Text = Get-Text "MenuPause"
@@ -2865,6 +4595,12 @@ function Start-MinerTask {
             $global:LogQueue.Enqueue("[SISTEMA] AVISO: Carteira nao detectada. Configure seu endereco Bitcoin.")
             Show-WalletConfig
         }
+        return
+    }
+
+    if ($global:ConfigTamperDetected) {
+        $global:LogQueue.Enqueue("[SISTEMA] AVISO: Alteracao externa detectada no arquivo de configuracao.")
+        Show-WalletConfig
         return
     }
 
@@ -2921,24 +4657,140 @@ function Start-MinerTask {
     }
 }
 
-# ============================================================
-# MENUS DO TRAY E SUBMENUS COM CRIADOR AUTOMATICO (V2.2.0)
-# ============================================================
-$menu = New-Object System.Windows.Forms.ContextMenuStrip
-$script:KeepMenuOpenOnLangChange = $false
-$script:BlockMenuCloseUntil      = [DateTime]::MinValue
-$menu.Add_Closing({
-    param($sender, $e)
-    if ([DateTime]::UtcNow -lt $script:BlockMenuCloseUntil) {
-        if ($e.CloseReason -in @(
-            [System.Windows.Forms.ToolStripDropDownCloseReason]::ItemClicked,
-            [System.Windows.Forms.ToolStripDropDownCloseReason]::AppFocusChange,
-            [System.Windows.Forms.ToolStripDropDownCloseReason]::AppClicked
-        )) {
-            $e.Cancel = $true
+function Invoke-ApplyTimerSchedule {
+    param([bool]$Force = $false)
+    if (-not $global:TimerEnabled) { return }
+    if ($global:ConfigTamperDetected -or (-not (Test-WalletConfigured))) { return }
+
+    $slot = Get-ActiveTimerSlot (Get-Date)
+    if ((-not $Force) -and ($slot.Id -eq $global:LastTimerSlotId)) { return }
+    $global:LastTimerSlotId = $slot.Id
+
+    # Respeita prioridade da Pausa Manual / Temporizada sem desligar o Timer
+    if ($global:ManualPauseActive) {
+        if ($slot.Action -eq "PAUSE") {
+            $global:TimerPausedBySchedule = $true
+            $global:TimerPendingApply     = $false
+        } else {
+            $global:TimerPausedBySchedule = $false
+            $global:TimerPendingApply     = $true
+        }
+        $global:LogQueue.Enqueue("[SISTEMA] [TIMER] Transicao registrada em segundo plano ($($slot.Label) -> $($slot.ActionDesc)), aguardando fim da Pausa Manual.")
+        return
+    }
+
+    # Respeita pausa termica de 5 min do Modo Pulsar quando em curso
+    if ($global:IsPaused -and (-not $global:TimerPausedBySchedule)) {
+        if ($slot.Action -eq "PAUSE") {
+            $global:PauseResumeAt         = $null
+            $global:PulseNextSwitch       = $null
+            $global:TimerPausedBySchedule = $true
+            $global:TimerPendingApply     = $false
+            $endTag = if (-not [string]::IsNullOrWhiteSpace($slot.EndTime)) { " ($($slot.EndTime))" } else { "" }
+            $global:notifyIcon.Text       = "$($global:ShortVersion)" + [Environment]::NewLine + "$(Get-Text 'TmrTrayPaused')$endTag"
+            $global:LogQueue.Enqueue("[SISTEMA] [TIMER] $($slot.Label): $(Get-Text 'TmrTrayPaused')$endTag.")
+        } else {
+            $global:TimerPendingApply = $true
+            $global:LogQueue.Enqueue("[SISTEMA] [TIMER] Transicao registrada em segundo plano ($($slot.Label) -> $($slot.ActionDesc)), sera aplicada ao retomar do Modo Pulsar.")
+        }
+        return
+    }
+
+    if ($slot.Action -eq "PAUSE") {
+        if ($global:PulseMode -ne "") { $global:PulseNextSwitch = $null }
+        if (($null -ne $global:CurrentProc) -and (-not $global:CurrentProc.HasExited)) {
+            if ($global:UseLocalNode) {
+                $global:StopRequested = $true
+                try { $global:CurrentProc.Kill() } catch {}
+            } else {
+                Suspend-MinerProcess
+            }
+        }
+        $global:IsPaused              = $true
+        $global:PauseResumeAt         = $null
+        $global:TimerPausedBySchedule = $true
+        $global:TimerPendingApply     = $false
+        $global:itemPause.Text        = Get-Text "MenuResume"
+        $endTag = if (-not [string]::IsNullOrWhiteSpace($slot.EndTime)) { " ($($slot.EndTime))" } else { "" }
+        $global:notifyIcon.Text       = "$($global:ShortVersion)" + [Environment]::NewLine + "$(Get-Text 'TmrTrayPaused')$endTag"
+        $global:LogQueue.Enqueue("[SISTEMA] [TIMER] $($slot.Label): $(Get-Text 'TmrTrayPaused')$endTag.")
+        return
+    }
+
+    if ($slot.Action -eq "HARD") {
+        $global:TimerPausedBySchedule = $false
+        $global:TimerPendingApply     = $false
+        if (-not (Test-HardProfileAvailable)) {
+            $fallbackTh = $global:MaxProfileThreads
+            $global:LogQueue.Enqueue("[SISTEMA] [TIMER] $($slot.Label): Perfil Hard indisponivel; aplicando $fallbackTh Threads.")
+            $slot.Action = [string]$fallbackTh
+        } else {
+            if ([string]::IsNullOrWhiteSpace($global:SavedHardExtraArgs)) { $global:SavedHardExtraArgs = $global:ExtraArgs }
+            $needRestart = (-not $global:UseHardMode) -or ($global:ExtraArgs -ne $global:SavedHardExtraArgs) -or ($null -eq $global:CurrentProc) -or ($global:CurrentProc.HasExited) -or $global:IsPaused
+            $global:UseHardMode = $true
+            $global:ExtraArgs   = $global:SavedHardExtraArgs
+            if ($global:IsPaused) { $global:IsPaused = $false; $global:PauseResumeAt = $null; $global:itemPause.Text = Get-Text "MenuPause" }
+            if ($global:PulseMode -ne "") { $global:PulseNextSwitch = (Get-Date).AddMinutes($global:PulseActiveMins) }
+            if ($null -ne $global:advForm -and (-not $global:advForm.IsDisposed)) {
+                try {
+                    $script:adv_SuppressHardPrompt = $true
+                    $script:adv_chkHard.Checked    = $true
+                    $script:adv_SuppressHardPrompt = $false
+                    $script:adv_txtExtra.Text      = $global:ExtraArgs
+                    & $script:adv_syncFieldStates
+                    & $script:adv_updatePreview
+                } catch {}
+            }
+            $global:LogQueue.Enqueue("[SISTEMA] [TIMER] $($slot.Label): $(Get-Text 'TmrActHard').")
+            if ($needRestart) {
+                $global:notifyIcon.Text = "$($global:ShortVersion)" + [Environment]::NewLine + "$(Get-Text 'TmrActHard') | $(Get-Text 'TrayCalculating')"
+                Start-MinerTask $global:CurrentThreads
+            }
             return
         }
     }
+
+    $targetTh = Resolve-SafeThreadProfile ([int]$slot.Action)
+    $global:TimerPausedBySchedule = $false
+    $global:TimerPendingApply     = $false
+    $wasHard     = $global:UseHardMode
+    $needRestart = $wasHard -or ($global:CurrentThreads -ne $targetTh) -or ($null -eq $global:CurrentProc) -or ($global:CurrentProc.HasExited) -or $global:IsPaused
+
+    if ($wasHard) {
+        if ([string]::IsNullOrWhiteSpace($global:SavedHardExtraArgs)) { $global:SavedHardExtraArgs = $global:ExtraArgs }
+        $global:UseHardMode = $false
+        $cleaned = Remove-HardFlagsFromExtra $global:ExtraArgs
+        if ([string]::IsNullOrWhiteSpace($cleaned)) { $cleaned = $global:DefaultExtraArgs }
+        $global:ExtraArgs = $cleaned
+        if ($null -ne $global:advForm -and (-not $global:advForm.IsDisposed)) {
+            try {
+                $script:adv_SuppressHardPrompt = $true
+                $script:adv_chkHard.Checked    = $false
+                $script:adv_SuppressHardPrompt = $false
+                $script:adv_txtExtra.Text      = $global:ExtraArgs
+                & $script:adv_syncFieldStates
+                & $script:adv_updatePreview
+            } catch {}
+        }
+    }
+
+    $global:CurrentThreads = $targetTh
+    if ($global:IsPaused) { $global:IsPaused = $false; $global:PauseResumeAt = $null; $global:itemPause.Text = Get-Text "MenuPause" }
+    if ($global:PulseMode -ne "") { $global:PulseNextSwitch = (Get-Date).AddMinutes($global:PulseActiveMins) }
+    $global:LogQueue.Enqueue("[SISTEMA] [TIMER] $($slot.Label): $targetTh Threads.")
+    if ($needRestart) {
+        $global:notifyIcon.Text = "$($global:ShortVersion)" + [Environment]::NewLine + "$targetTh Threads | $(Get-Text 'TrayCalculating')"
+        Start-MinerTask $targetTh
+    }
+}
+
+# ============================================================
+# MENUS DO TRAY E SUBMENUS COM CRIADOR AUTOMATICO (V2.3.0)
+# ============================================================
+$menu = New-Object System.Windows.Forms.ContextMenuStrip
+$script:KeepMenuOpenOnLangChange = $false
+$menu.Add_Closing({
+    param($sender, $e)
     if ($script:KeepMenuOpenOnLangChange -and ($e.CloseReason -eq [System.Windows.Forms.ToolStripDropDownCloseReason]::ItemClicked)) {
         $e.Cancel = $true
     }
@@ -2984,7 +4836,7 @@ function Add-MenuLink {
 
 $global:notifyIcon.Add_MouseClick({ param($s, $e) if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Left) { Toggle-LogWindow } })
 
-# 1. Cabecalho Laranja: Icone Update + MinerIsma v2.2.0 + Tema e Idioma [BR]
+# 1. Cabecalho Laranja: Icone Update + MinerIsma v2.3.0 + Tema e Idioma [BR]
 $headerItem = New-Object System.Windows.Forms.ToolStripMenuItem("$($global:ShortVersion)                    ")
 $headerItem.Name = "HeaderItem"; $headerItem.Padding = New-Object System.Windows.Forms.Padding(0, 4, 0, 4)
 $headerItem.ForeColor = [System.Drawing.Color]::FromArgb(255, 247, 147, 26)
@@ -3019,6 +4871,7 @@ $headerItem.Add_MouseDown({
     param($sender, $e)
     if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Left) {
         if ($global:UpdateAvailable -and ($e.X -ge 0) -and ($e.X -le 26)) {
+            try { $menu.Close(); [System.Windows.Forms.Application]::DoEvents() } catch {}
             Open-UpdateDownloadLink
         } elseif (($e.X -ge ($sender.Width - 74)) -and ($e.X -lt ($sender.Width - 44))) {
             Set-AppTheme $(if ($global:Theme -eq "Light") { "Dark" } else { "Light" })
@@ -3109,7 +4962,7 @@ $global:itemPortalsMenu = Add-MenuLink $menu "MenuPortals" $null
 Add-MenuHeader $global:itemPortalsMenu "UsefulLinksHdr" | Out-Null
 $global:usdBrlPriceItem = New-Object System.Windows.Forms.ToolStripMenuItem((Get-Text "UsdUpdating"))
 $global:usdBrlPriceItem.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
-$global:usdBrlPriceItem.Add_Click({ Start-Process $global:UrlCalcConverter })
+$global:usdBrlPriceItem.Add_Click({ try { $menu.Close(); [System.Windows.Forms.Application]::DoEvents() } catch {}; Update-BtcPrice; Start-Process $global:UrlCalcConverter })
 $global:itemPortalsMenu.DropDownItems.Add($global:usdBrlPriceItem) | Out-Null
 $global:itemPortalsMenu.DropDownItems.Add("-") | Out-Null
 
@@ -3134,6 +4987,7 @@ $menu.Items.Add($global:lblPowerHeader) | Out-Null
 
 function Set-ThreadConfig {
     param([int]$t)
+    $global:ManualPauseActive = $false; $global:TimerPausedBySchedule = $false; $global:TimerPendingApply = $false
     if ($global:IsPaused) { $global:itemPause.Text = Get-Text "MenuPause"; $global:IsPaused = $false; $global:PauseResumeAt = $null }
     if ($global:PulseMode -ne "") { $global:PulseNextSwitch = (Get-Date).AddMinutes($global:PulseActiveMins) }
     if ($global:UseHardMode) {
@@ -3218,12 +5072,14 @@ $global:lnkUpdates.Add_Click({ Open-UpdateDownloadLink })
 $global:itemMinerPanel.DropDownItems.Add($global:lnkUpdates) | Out-Null
 
 $global:itemWallet   = Add-MenuLink $global:itemMinerPanel "MenuWallet"   { Show-WalletConfig }
+$global:itemTimer    = Add-MenuLink $global:itemMinerPanel "MenuTimer"    { Show-TimerConfig }
 $global:itemTtfStats = Add-MenuLink $global:itemMinerPanel "MenuTtfStats" { Show-TtfStats }
 $global:lnkPool      = Add-MenuLink $global:itemMinerPanel "LinkPool"     { Open-ActivePoolDashboard }
 $global:itemDesktopIcon = Add-MenuLink $global:itemMinerPanel "MenuDesktopIcon" {
     if (Test-DesktopShortcutExists) { Remove-DesktopShortcut } else { Set-DesktopShortcut $false }
 }
 $global:itemDesktopIcon.Checked = (Test-DesktopShortcutExists)
+$global:itemTimer.Checked       = $global:TimerEnabled
 $global:itemThreadsPc = Add-MenuLink $global:itemMinerPanel "MenuThreadsPc" {
     try {
         $tmDir  = Join-Path $env:LOCALAPPDATA "Microsoft\Windows\TaskManager"
@@ -3245,6 +5101,8 @@ $global:itemThreadsPc = Add-MenuLink $global:itemMinerPanel "MenuThreadsPc" {
         try { Start-Process "taskmgr.exe" } catch {}
     }
 }
+$global:itemCpuTemp = Add-MenuLink $global:itemMinerPanel "MenuCpuTemp" { Start-CpuTempMonitor }
+$global:itemCpuTemp.Checked = (Test-CoreTempRunning)
 $global:itemAdvanced = Add-MenuLink $global:itemMinerPanel "MenuAdvanced" { Show-AdvancedConfig }
 $global:itemSupport  = Add-MenuLink $global:itemMinerPanel "MenuSupport"  { Show-SupportDialog }
 
@@ -3374,12 +5232,13 @@ $menu.Items.Add("-") | Out-Null
 
 # 6. Mostrar/Ocultar e Pausar (com Submenu Manual, Tempos e Modo Pulsar)
 $global:itemShowHide = Add-MenuLink $menu "MenuShowHide" {
-    $script:BlockMenuCloseUntil = [DateTime]::UtcNow.AddMilliseconds(450)
     Toggle-LogWindow $true
 }
 $global:itemShowHide.Add_MouseDown({
     $script:KeepMenuOpenOnLangChange = $true
-    $script:BlockMenuCloseUntil = [DateTime]::UtcNow.AddMilliseconds(450)
+})
+$global:itemShowHide.Add_MouseLeave({
+    $script:KeepMenuOpenOnLangChange = $false
 })
 $global:itemPause    = New-Object System.Windows.Forms.ToolStripMenuItem((Get-Text "MenuPause"))
 $pauseMenuItems = @{}
@@ -3405,7 +5264,7 @@ $menu.Items.Add("-") | Out-Null
 
 # 7. Fechar Mineracao
 $global:itemExit = Add-MenuLink $menu "MenuExit" {
-    $timer.Stop(); $startTimer.Stop(); $btcTimer.Stop(); $updateCheckTimer.Stop(); $soloBlockTimer.Stop(); $global:shareBalloonTimer.Stop()
+    $timer.Stop(); $startTimer.Stop(); $btcTimer.Stop(); $loadingTimer.Stop(); $updateCheckTimer.Stop(); $soloBlockTimer.Stop(); $global:shareBalloonTimer.Stop()
     if (($global:CurrentProc) -and (-not ($global:CurrentProc.HasExited))) {
         $global:StopRequested = $true
         if ($global:IsPaused) { Resume-MinerProcess }
@@ -3472,6 +5331,8 @@ $menu.Add_Opening({
     $global:itemCustomAdv.Checked = $advActive
     Update-StartupMenuChecks
     $global:itemDesktopIcon.Checked = (Test-DesktopShortcutExists)
+    $global:itemTimer.Checked       = $global:TimerEnabled
+    $global:itemCpuTemp.Checked     = (Test-CoreTempRunning)
     [ObsidianMenuColors]::IsAudioMuted = ($global:SoundFileName -eq "MUTE")
     $global:itemSoundKMS.Checked    = ($global:SoundFileName -eq $global:SoundFileKMS)
     $global:itemSoundSenna.Checked  = ($global:SoundFileName -eq $global:SoundFileSenna)
@@ -3494,8 +5355,17 @@ $startTimer = New-Object System.Windows.Forms.Timer
 $startTimer.Interval = if (Test-WalletConfigured) { [Math]::Max(1, $global:StartupDelaySeconds) * 1000 } else { 800 }
 $startTimer.Add_Tick({
     $startTimer.Stop()
-    Start-MinerTask $global:DefaultThreads
-    if ((-not $global:IsPaused) -and (Test-WalletConfigured)) {
+    if ($global:TimerEnabled -and (Test-WalletConfigured) -and (-not $global:ConfigTamperDetected)) {
+        $global:LastTimerCheckMinute = (Get-Date).ToString("yyyyMMddHHmm")
+        Invoke-ApplyTimerSchedule -Force $true
+    } else {
+        Start-MinerTask $global:DefaultThreads
+    }
+    $global:NextProcessVerifyAt = (Get-Date).AddHours(6)
+    if ([string]::IsNullOrWhiteSpace($global:PulseMode)) {
+        Invoke-VerifyMinerProcessIntegrity
+    }
+    if ((-not $global:IsPaused) -and (Test-WalletConfigured) -and (-not $global:ConfigTamperDetected)) {
         $global:notifyIcon.Text = "$($global:ShortVersion)" + [Environment]::NewLine + "$($global:CurrentThreads) Threads | $(Get-Text 'TrayCalculating')"
     }
 })
@@ -3508,6 +5378,17 @@ $btcTimer.Add_Tick({
     Update-BtcPrice
 })
 $btcTimer.Start()
+
+$loadingTimer = New-Object System.Windows.Forms.Timer
+$loadingTimer.Interval = 250
+$loadingTimer.Add_Tick({
+    if (-not $global:AppLoading) {
+        $loadingTimer.Stop()
+        return
+    }
+    Update-LoadingUi
+})
+$loadingTimer.Start()
 
 $updateCheckTimer = New-Object System.Windows.Forms.Timer
 $updateCheckTimer.Interval = 6000
@@ -3523,6 +5404,8 @@ $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 300
 $timer.Add_Tick({
     try {
+        Process-NetResultQueue
+        Complete-MinerUpdateAsyncIfNeeded
         if ($global:IsPaused) {
             if (($null -ne $global:PauseResumeAt) -and ((Get-Date) -ge ($global:PauseResumeAt))) { Invoke-ResumeMining $true }
         } elseif (($global:PulseMode -ne "") -and ($null -ne $global:PulseNextSwitch) -and ((Get-Date) -ge ($global:PulseNextSwitch))) {
@@ -3614,6 +5497,19 @@ $timer.Add_Tick({
         }
         if (($global:RestartAt) -and ((Get-Date) -ge ($global:RestartAt))) {
             $global:RestartAt = $null; Start-MinerTask $global:CurrentThreads
+        }
+        if ((Get-Date) -ge $global:NextProcessVerifyAt) {
+            $global:NextProcessVerifyAt = (Get-Date).AddHours(6)
+            if ([string]::IsNullOrWhiteSpace($global:PulseMode)) {
+                Invoke-VerifyMinerProcessIntegrity
+            }
+        }
+        if ($global:TimerEnabled) {
+            $curMinKey = (Get-Date).ToString("yyyyMMddHHmm")
+            if ($curMinKey -ne $global:LastTimerCheckMinute) {
+                $global:LastTimerCheckMinute = $curMinKey
+                Invoke-ApplyTimerSchedule -Force $false
+            }
         }
         if ($global:BlockFoundLine) {
             $bLine = $global:BlockFoundLine; $global:BlockFoundLine = $null; Invoke-BlockAlert $bLine

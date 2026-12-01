@@ -13,7 +13,7 @@
 
 ## **MinerIsma é um gerenciador grátis, fácil e inclusivo à Mineração Solo de Bitcoin ao estilo Lottery.**
 
-O **MinerIsma** foi desenvolvido para transformar qualquer computador com Windows 10/11 em um nó participante da mineração solo de Bitcoin. Operando de forma discreta a partir da bandeja do sistema (*System Tray*), ele automatiza o gerenciamento de afinidade de CPU, controle térmico e monitoramento de blocos sem interferir na usabilidade do seu computador.
+O **MinerIsma** foi desenvolvido para transformar qualquer computador com Windows 10/11 em um nó participante da mineração solo de Bitcoin. Operando de forma discreta a partir da bandeja do sistema (*System Tray*), ele automatiza o gerenciamento de afinidade de CPU, tempo e potência de mineração, controle térmico e monitoramento de blocos sem interferir na usabilidade do seu computador.
 
 ---
 
@@ -35,6 +35,7 @@ O **MinerIsma** foi desenvolvido para transformar qualquer computador com Window
 - **Totalmente Local:** Todas as configurações e arquivos de log residem exclusivamente no seu computador.
 - **Apenas Consultas Públicas:** As conexões de rede limitam-se à pool de mineração definida, ao nó local (RPC) e a consultas públicas de cotação e rede.
 - **Segurança:** Nunca solicita, armazena ou tem acesso a chaves privadas ou sementes (*seeds*) de carteira.
+- **Soberania e Portabilidade Total:** A verificação de integridade da carteira e da Pool funciona 100% offline com selo local SHA-256, garante a segurança contra troca de endereços não autorizada, sem vincular sua carteira ao ID ou conta do Windows e sem enviar qualquer dado para servidores externos — permitindo o uso livre até mesmo em outros computadores ou PenDrives.
 
 Para mais informações, consulte o arquivo [PRIVACY.md](PRIVACY.md).
 
@@ -65,20 +66,30 @@ Para mais informações, consulte o arquivo [PRIVACY.md](PRIVACY.md).
 
 ---
 
+## 📺 Interface
+
+- **Interface Multilíngue:** Suporte dinâmico e instantâneo completo a Português (BR), Inglês (EN) e Espanhol (ES), além de mais cinco idiomas com suporte dedicado à interface: Francês (FR), Alemão (DE), Árabe (AR), Russo (RU) e Chinês Simplificado (ZH). Inclui ainda detecção inteligente do idioma do S.O. na primeira execução, suporte a carregamento de pacote externo (`MinerIsma_Langs.json`) com submenu dinâmico. 
+- **Operação Silenciosa no Tray:** Fica minimizado ao lado do relógio do Windows, sem janelas invasivas ou ações intrusivas. Feito para trabalhar calma e constantemente, todos os dias discretamente tentando te fazer mais rico, sem nenhuma ação necessária, exceto observância da temperatura do Pc nos primeiros dias e no verão. Encontre a potência de equilíbrio.
+- **Sistema de Janelas:** O MinerIsma não possui uma interface fixa abrangente, sendo sua principal janela de acesso e controle, o Menu aberto, com um clique direito, a partir do ícone no tray do sistema, ao lado do relógio do Windows, de onde ao comando do usuário, exerce uma ação direta, ou expande cada uma de suas janelas de informação e conteúdo educacional, comandos, funções e configurações específicas e bem distribuídas, além do Console responsivo onde a mineração acontece, e também abre páginas de navegadores com conteúdo útil ou educacional.
+- **Temas Elegantes:** Troca fluida entre os temas elegantes, Obsidian (Dark) e Pearl (Light), com bordas em Bronze e itens com tons de Laranja Bitcoin. Palheta que abrange de forma dinâmica as janelas de todo o sistema MinerIsma.
+- **Portabilidade:** O **MinerIsma** é totalmente portátil, funciona em qualquer pasta do Windows, até mesmo em dispositivos externos. **MinerIsma** é inteligente, acessível, inclusivo e adaptativo.
+
+---
+
 ## 🚀 Principais Funcionalidades
 
 - **Exposição à Sorte:** O **MinerIsma** gerencia a execução do melhor motor de mineração com CPU para o algoritmo SHA256 do Bitcoin, o **cpuminer-opt**, e te dá a possibilidade (quase improvável, mas possível) de seu processador calcular e *casar* a Hash de um Bloco, desbloqueando o *Nascimento* de **3.125 BTC** que vêm ao mundo direto para sua carteira! Lembre de nós se isso acontecer com você 🙌
-- **Operação Silenciosa no Tray:** Fica minimizado ao lado do relógio do Windows, sem janelas invasivas ou ações intrusivas. Feito para trabalhar calma e constantemente, todos os dias discretamente tentando te fazer mais rico, sem nenhuma ação necessária, exceto observância da temperatura do Pc nos primeiros dias e no verão. Encontre a potência de equilíbrio.
-- **Detecção Inteligente de CPU:** Identifica se o chip é AMD ou Intel e escolhe dinamicamente o executável otimizado com o melhor conjunto de instruções.
+- **Detecção Inteligente de CPU e Motor Otimizado:** Identifica automaticamente o processador do computador e seleciona dinamicamente o binário ideal do `cpuminer-opt` (AVX, AVX2, SHA, VAES ou AVX-512), otimizado com o melhor conjunto de instruções — com suporte muito abrangente para **Intel, Intel Core, Core Ultra, Intel Xeon, AMD Ryzen, Ryzen AI, EPYC, Threadripper, Athlon, FX** e suas variações.
 - **Perfis Dinâmicos de Afinidade:** Distribui a carga entre threads lógicas com máscaras hexadecimais balanceadas (~10% a ~50% de uso), evitando congelamentos do sistema e ampliando o desempenho da mineração. Conta também com o atalho **"Suas Threads no Pc"**, que abre o Gerenciador de Tarefas do Windows diretamente nos gráficos de Processadores Lógicos.
 - **Modo Pulsar (Ciclos Térmicos e Restauração de RAM):** Alterne automaticamente entre períodos de mineração intensa e pausas de alívio de 5 minutos (modos `2hx5` e `4hx5`). Essa função inteligente também restaura a memória RAM periodicamente para o sistema operacional, especialmente útil na mineração com Node Próprio.
 - **Alerta de Bloco Encontrado e Função Mutar (`🔇`):** Sistema audiovisual com suporte a captura de tela comprobatória e registro detalhado no log em caso de sucesso, com possibilidade de testar 4 alertas sonoros ou ativar a opção **Mutar** para silenciar todos os sons do programa.
 - **Painel de Sorte (TTF):** Estatísticas em tempo real com estimativa média de tempo até um bloco (*Time to Find*), contagem regressiva para o Halving e consulta do último Bloco Solo minerado na rede global.
 - **Modo Avançado (Teste de Latência, Node Próprio e Perfil Hard):** Inclui medidor de **Latência da Pool/Node** em tempo real (Ping TCP/ICMP), **Modo Usuário Nobre** para minerar diretamente no seu Node Bitcoin Core via RPC (`127.0.0.1:8332`) e **Modo Usuário Hard** para controle manual de threads/afinidade com recuperação de perfil salvo e indicador `Custom Avancado: NTh`.
-- **Interface Multilíngue e Temas:** Suporte dinâmico e instantâneo completo a Português (BR), Inglês (EN) e Espanhol (ES), além de mais três idiomas com suporte dedicado à interface: Francês (FR), Alemão (DE) e Árabe (AR). Inclui ainda detecção inteligente do idioma do S.O. na primeira execução, suporte a carregamento de pacote externo (`MinerIsma_Langs.json`) com submenu dinâmico e troca fluida entre os temas Obsidian (Dark) e Pearl (Light).
 - **Conteúdo Educativo e Útil:** Links de conteúdos para aprendizado sobre Dinheiro, Bitcoin e Liberdade, Criptoativos, Mercado Financeiro, Custódia, Segurança e Privacidade, além de Cotação do Bitcoin, Dólar e Euro em Tempo Real.
 - **Motor de Alta Eficiência:** O motor por trás da incrível mineração do MinerIsma é o potente `cpuminer-opt` otimizado por JayDDee, que é capaz de superar em pelo menos 50 vezes a potência de um dispositivo minerador NerdMiner, usando apenas 1 Thread de seu Computador! Ou seja, cada única thread de seu Pc entrega no mínimo 50x mais potência do que um famoso aparelho minerador de Bitcoin NerdMiner. Essa potência na realidade pode ultrapassar 300x numa única thread de acordo com seu processador.
-- **Portabilidade:** O **MinerIsma** é totalmente portátil, funciona em qualquer pasta do Windows, até mesmo em dispositivos externos. **MinerIsma** é inteligente, acessível, inclusivo e adaptativo.
+- **Segurança Local e Integridade (Anti-Adulteração):** Selo de integridade SHA-256 no arquivo de configuração (100% portátil), bloqueio preventivo diante de alterações externas não autorizadas com botão **Restaurar Endereço**, exibição mascarada da carteira no título do Console e auditoria silenciosa do processo na partida e a cada 6 horas.
+- **Função Timer Inteligente (Agendamento de Potência e Horários):** Automatize sua rotina de mineração com uma **Faixa Base** + até **5 faixas personalizadas (Fx1 a Fx5)** por dias da semana e horários. Alterne automaticamente entre perfis leves no horário comercial, maior potência ou **Perfil Hard** na madrugada e pausas programadas — com proteção anti *thermal cycling* (mínimo de 1h por faixa), detector de conflitos de horário, integração total com o Modo Pulsar e adaptação automática de threads em diferentes CPUs via PenDrive.
+- **Suporte Inteligente à Temperatura da CPU no Tray:** Integração dedicada com o **Core Temp** (versão portátil 64-bit) diretamente pelo menu **Painel do Minerador → Temperatura CPU**. Acompanha pré configuração otimizada, e assistente em 2 cliques que baixa do site oficial, extrai automaticamente para a pasta `temperature` e inicia o monitoramento. — A iniciativa visa incentivar o uso de monitoramento de temperatura da CPU junto à mineração, um cuidado vital para a boa atividade e faz parte do aprendizado.
 
 ---
 
@@ -144,20 +155,24 @@ Baixe a **Blue Wallet**, é boa, gratuita e fácil: (https://bluewallet.io)
 
 Acesse todas as Funções do **MinerIsma** com o botão Direito do Mouse no Ícone no Tray (ao lado do relógio).
 
-- Escolha o idioma (clicando direto sobre **[BR]/[EN]/[ES]** ou na setinha ao lado), alterne entre **Modo Claro/Escuro** e veja a **Cotação do Bitcoin** no Topo do Menu do ícone no tray;
-- Mantenha "Iniciar com Windows" habilitado, mineração de Bitcoin é um **ato de fé constante**.
+- Escolha o idioma (clicando direto sobre **[BR]/[EN]/[ES]** no topo, ou na setinha ao lado com mais as opções de **[FR]/[DE]/[AR]/[RU]/[ZH]**), alterne entre **Modo Claro/Escuro** e veja a **Cotação do Bitcoin** no Topo do Menu do ícone no tray, ou veja ainda, no botão **"Portais Cripto"** a cotação do REAL (BRL) frente ao Dólar quando o idioma [BR] está selecionado, ou a cotação do EURO quando outro idioma é selecionado;
+- Mantenha **"Iniciar com Windows"** habilitado, mineração de Bitcoin é um **ato de fé constante**.
   - Escolha o **delay** para sua internet e Windows carregarem antes do Miner, o "Padrão" é 5 segundos;
-- Escolha "Mostrar / Ocultar Miner" para ver o Console do Minerador, é onde tudo acontece de fato.
-- Em "Pausar/Retomar Mineração" escolha o tempo necessário para tarefas de alta demanda do Pc, depois retome a mineração.
-  - Escolha "Pulsar" para Pausas Térmicas de 5min. após 2 ou 4 horas de mineração. Isso também restaura e otimiza a RAM.
-- Escolha o perfil de potência desejado no menu **Power**, são perfis seguros para manter seu Pc em atividade fluida mesmo durante a mineração.
+  - Crie um ícone de atalho no Desktop em "Painel do Minerador" e "Criar Icone Desktop", caso queira ligar o MinerIsma manualmente, mas é recomendado iniciar com Windows.
+- Escolha **"Mostrar / Ocultar Miner"** para ver o Console do Minerador, é onde tudo acontece de fato.
+- Em **"Pausar/Retomar Mineração"** escolha o tempo necessário para tarefas de alta demanda do Pc, depois retome a mineração.
+  - Escolha **"Pulsar"** para Pausas Térmicas de 5min. após 2 ou 4 horas de mineração. Isso também restaura e otimiza a RAM.
+- Escolha o perfil de potência desejado no menu **Power**, são perfis seguros para manter seu PC em atividade fluida mesmo durante a mineração. (O perfil "Custom Avançado" só fica disponível quando o usuário avançado habilita essa função após configurações no subbotão "Avançado (PERIGO!)" em "Painel do Minerador").
   - Observe a Temperatura do Pc ou barulho da ventoinha por um período de tempo e também durante o verão, para encontrar a potência de equilíbrio para a sua máquina, conforto e seu perfil de usuário.
+  - ⚠️ É altamente recomendado que você utilize o subbotão **"Temperatura CPU"** em "Painel do Minerador", e siga os passos recomendados, para baixar o monitor de temperatura **Core Temp** no botão 1, e depois use o botão 2 para extração e importação automática para interação fácil e pronta. Assim a temperatura do seu processador surge no tray, arraste para a Barra de Tarefas ao lado do Relógio para rápida visualização, observe para o caso da cor mudar para mais quente.
   - Em Notebook use somente conectado à energia. Escolha menos threads e Modo Pulsar, pois o arrefecimento nesses aparelhos sempre é deficitário. Não use o Modo Avançado em Notebook.
-- Explore funções interessantes no **Painel do Minerador** ("Sua Carteira Bitcoin", "Estatísticas: Sua Sorte", "Seu Miner na Pool", "Suas Threads no Pc" e "Modo Avançado") e em **"Testar Alerta de Bloco"** (incluindo a opção **Mutar**).
+- O Modo Avançado pode ser acessado através do botão "Painel do Minerador" e depois **"Avançado (PERIGO!)"**, lá somente o usuário com conhecimento sobre mineração poderá fazer ajustes seguros customizados ou habilitar a mineração para Node Próprio. Caso você tenha interesse neste assunto tão fascinante, pesquise e aprenda antes de se aventurar, há muito conteúdo para aprendizado nos links diversos do MinerIsma.
+- Use a **"Funcao Timer"** em "Painel do Minerador" para automatizar o MinerIsma, agendando potência e horários de mineração conforme o seu uso do PC, melhorando a performance sem atrapalhar suas demais atividades. Na "Faixa Base" configure a potência em Threads para uso mediano ou cotidiano para o MinerIsma trabalhar quando em horários não contemplados por outra configuração. Nas outras Faixas (Fx1 a Fx5), configure horários e potência conforme seu uso do PC ou temperatura ambiente, e dê nome para a Faixa, por exemplo, o MinerIsma vai usar menos threads (pouca potência) nas "Tardes de Verão", ou média potência durante o "Horário Comercial" com maior uso pessoal do PC, e a mineração pode ficar mais potente (usando mais threads) no horário ajustado para a "Faixa da Madrugada" quando as temperaturas são mais amenas e ninguém usa o PC. Após configurar, clique em "Salvar e Aplicar", e o perfil fica salvo mesmo que você Desabilite a Função. No botão Restaurar Padrão, o MinerIsma volta para o estado original.
+- Explore funções interessantes no **Painel do Minerador** ("Sua Carteira Bitcoin", "Estatísticas: Sua Sorte", "Seu Miner na Pool", "Suas Threads no Pc" e Modo Avançado em "Avançado (Perigo!)") e em **"Testar Alerta de Bloco"** (incluindo a opção **Mutar**, que vai mutar todos os sons do MinerIsma).
 - Acesse **Tutorial e Feedback** para abrir o Tutorial completo, visitar o MinerIsma na web, enviar sua opinião em **"Sugestão e Experiência"** ou apoiar o projeto.
 - Aprenda sobre Bitcoin, Criptomoeda, Blockchain, Liberdade Financeira, Custódia e Privacidade com dezenas de links úteis.
-  - Não recomendo aqui produtos ou investimentos, é apenas aprendizado.
-- Use o botão "Compartilhar MinerIsma" para copiar o link e indicar o **MinerIsma** para seus amigos, quem sabe um deles fica rico e paga uma pizza para mim e para você!! 🍕 *Quanto mais pessoas minerando, mais fortes ficamos* 💪
+  - Nota: Não recomendo aqui produtos ou investimentos, o conteúdo é apenas para fins de aprendizado, ou reflete algumas de minhas experiências positivas.
+- Use o botão **"Compartilhar MinerIsma"** para copiar o link e indicar o **MinerIsma** para seus amigos, quem sabe um deles fica rico e paga uma pizza para mim e para você!! 🍕 *Quanto mais pessoas minerando, mais fortes ficamos* 💪
 
 ---
 
@@ -188,9 +203,9 @@ Acesse todas as Funções do **MinerIsma** com o botão Direito do Mouse no Íco
         - `iconeMinerIsmaFull4b.ico`
         - `Leia-ME.txt` (Contém uma cópia do README em Português)
         - `LICENSE` (Licença padrão GPLv3 restringindo o uso comercial do MinerIsma de código aberto)
-        - `MinerIsma AUDITS.txt` (Verificações contínuas de saúde dos arquivos anexados para SFX)
-        - `MinerIsma AUDITS.md` (Verificações contínuas de saúde dos arquivos anexados para SFX)
-        - `MinerIsma_Langs.json` (Pacote externo de idiomas adicionais FR, DE, AR e futuras expansões)
+        - `MinerIsma_AUDITS.txt` (Verificações contínuas de saúde dos arquivos anexados para SFX)
+        - `MinerIsma_AUDITS.md` (Verificações contínuas de saúde dos arquivos anexados para SFX)
+        - `MinerIsma_Langs.json` (Pacote externo de idiomas adicionais FR, DE, AR, RU, ZH e futuras expansões)
         - `PRIVACY.md` (Arquivo de Compromisso com a Não Coleta de Dados do Usuário)
         - `QRcode-LNURL-BTC_On-EVM-1800x580_450dpi.png` (Arquivo de imagem para a Janela "Apoie o Projeto, Doe")
         - `README.txt` (Cópia em .txt do README em resources para fácil acesso do usuário)
@@ -198,6 +213,10 @@ Acesse todas as Funções do **MinerIsma** com o botão Direito do Mouse no Íco
         - `Tutorial.html`
         - 4 arquivos `.mp3` (para "alerta_de_bloco")
         - 3 arquivos `.mp3` (para "botões animados")
+      - **Pasta "temperature"** (Pasta de suporte e **incentivo** ao uso do monitoramento consciente de Temperatura da CPU)
+        - `CoreTemp.ini` (Arquivo de Configurações para suporte ao programa Core Temp)
+        - **Pasta "languages"** (Contém idiomas daquele programa elaborados pela comunidade, e compatíveis com MinerIsma)
+          - 6 Arquivos `lng` (Arquivos das linguagens de-De, es, fr-FR, pt-BR, ru-RU e zh-CN)
 
 > *Não remova ou altere qualquer pasta ou arquivo, todo conteúdo é fundamental para a eficiência do sistema.*
 
@@ -233,13 +252,12 @@ Acesse todas as Funções do **MinerIsma** com o botão Direito do Mouse no Íco
 O MinerIsma é 100% gratuito e de código aberto. Se o projeto te ajudou, gerou aprendizado, ou se você deseja contribuir com o desenvolvimento contínuo, envie qualquer quantia para o endereço oficial:
 
 - **Bitcoin On-Chain:** `bc1qy2wuwjz0c5hcw4r835erf9w7kjz9kmzprvgd7m`
-- **Lightning Network:** `lnurl1dp68gurn8ghj7mnpd4jhxtnrda5kummn9e5k7tmvde6hymrs9a5hxmtp2alrwl` *(ou via chave isma\@coinos.io)*
+- **Lightning Network:** `lnurl1dp68gurn8ghj7mnpd4jhxtnrda5kummn9e5k7tmvde6hymrs9a5hxmtp2alrwl` *(ou via chave `isma@coinos.io`)*
 - **Redes EVM (Polygon / Base / Arbitrum / BNB):** `0xF72C0Ee272eEf5c52018dA877ED2EF61c9434015`
 - **Apoie o Motor cpuminer-opt BTC:** `12tdvfF7KmAsihBXQXynT6E6th2c2pByTT`
 
 ---
 *Licenciado sob a GNU General Public License v3.0 (GPLv3).*
-
 
 
 

@@ -15,9 +15,11 @@ The **MinerIsma** project is an open-source, free, and fully portable software. 
 
 ---
 
-## 2. Portability & Local Storage
+## 2. Portability, Local Storage & Unbound Integrity Shielding
 
 * All user preferences (theme settings, language, hardware profiles, custom pools, local RPC credentials, and wallet addresses) are saved **exclusively on the local machine**.
+* **Local Cryptographic Integrity Without Hardware Lock-In:** To protect the user's payout address against unauthorized external tampering, MinerIsma generates a local SHA-256 cryptographic seal (`WalletSeal`) and performs periodic local process integrity checks (`cpuminer` command-line verification). This protection operates **100% offline on your device without binding your wallet to a Windows Machine ID, hardware serial number, or Microsoft account, and without sending any data to external servers**—allowing unrestricted portable use across different computers or directly from USB flash drives.
+* **Masked UI Display:** The interface displays the active Bitcoin address in a partially masked format (e.g., `bc1qxy...89ab`) to prevent accidental visual exposure during screenshots or screen sharing.
 * Any generated log files (runtime logs, Time to Find estimations, or block discovery records) remain solely on the user's computer—within the application's `resources` directory and a local safety backup folder (`%LOCALAPPDATA%\MinerIsma`) used strictly to preserve settings across version updates—and can be inspected or deleted at any time by the user.
 * The software does not create persistent hidden registry keys or system changes beyond explicit user-chosen preferences (such as the optional Windows startup shortcut, desktop shortcut, or local Task Manager graph view preference).
 
@@ -78,9 +80,11 @@ O projeto **MinerIsma** é um software de código aberto, gratuito e totalmente 
 
 ---
 
-## 2. Portabilidade e Armazenamento Local
+## 2. Portabilidade, Armazenamento Local e Blindagem Sem Vínculo
 
 * Todas as preferências do usuário (configurações de tema, idioma, perfis de hardware, pools personalizadas, credenciais RPC locais e endereços de carteira) são salvas **exclusivamente na máquina local**.
+* **Integridade Criptográfica Local Sem Vínculo de Hardware ou Conta:** Para proteger o endereço de recebimento do usuário contra alterações externas não autorizadas, o MinerIsma utiliza um selo criptográfico local SHA-256 (`WalletSeal`) e realiza verificações periódicas locais da integridade do processo em execução (`cpuminer`). Essa proteção opera **100% localmente no seu dispositivo, sem vincular sua carteira ao ID ou conta do Windows e sem enviar qualquer dado para servidores externos — permitindo o uso livre até mesmo em outros computadores ou PenDrives**.
+* **Exibição Mascarada na Interface:** A interface exibe o endereço Bitcoin ativo em formato parcialmente mascarado (ex.: `bc1qxy...89ab`) para evitar exposição visual acidental em capturas de tela ou compartilhamentos de vídeo.
 * Quaisquer arquivos de registro gerados (logs de execução, estimativas de *Time to Find* ou notificações de blocos encontrados) permanecem exclusivamente no computador do usuário — dentro do diretório `resources` do aplicativo e em uma pasta local de backup (`%LOCALAPPDATA%\MinerIsma`) utilizada estritamente para preservar suas configurações durante atualizações de versão — podendo ser inspecionados ou excluídos a qualquer momento pelo usuário.
 * O software não cria entradas ocultas no registro do Windows nem alterações de sistema além daquelas explicitamente acionadas pelo usuário (como o atalho opcional de inicialização com o sistema, atalho na Área de Trabalho ou preferência de visualização dos gráficos do Gerenciador de Tarefas).
 
