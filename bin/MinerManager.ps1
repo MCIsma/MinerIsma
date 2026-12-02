@@ -1,5 +1,5 @@
 # ===============================================================================
-# MinerIsma v2.3.0 Beta - MinerManager.ps1 - Gerenciador Miner Solo BTC Tray Icon
+# MinerIsma v2.3.1 Beta - MinerManager.ps1 - Gerenciador Miner Solo BTC Tray Icon
 # ===============================================================================
 #  PROOF OF EXISTENCE / PRIOR ART RECORD / INTELLECTUAL PROPERTY REGISTRATION
 # -------------------------------------------------------------------------------
@@ -302,6 +302,11 @@ $global:LangTable = @{
     TmrErrNoHard      = @("Nenhum 'Perfil Hard' foi configurado ainda. Configure e salve um Perfil Hard no Modo Avancado primeiro, ou selecione outro perfil de potencia na lista.", "No 'Hard Profile' has been configured yet. Configure and save a Hard Profile in Advanced Mode first, or select another power profile from the list.", "Aun no hay un 'Perfil Hard' configurado. Configura y guarda un Perfil Hard en Modo Avanzado primero, o selecciona otro perfil de potencia en la lista.")
     TmrRestoreMsg     = @("Deseja restaurar a Funcao Timer para o padrao de fabrica (desativada e agenda limpa)?", "Do you want to restore Timer Function to factory defaults (disabled and cleared)?", "Deseas restaurar la Funcion Temporizador al patron de fabrica (desactivada y limpia)?")
     TmrTrayPaused     = @("Agenda em Pausa", "Schedule Paused", "Agenda en Pausa")
+    TmrOffWarnTitle   = @("Funcao Timer Desmarcada", "Timer Function Unchecked", "Funcion Temporizador Desmarcada")
+    TmrOffWarnMsg     = @("A caixa 'Ativar Funcao Timer (agendamento automatico)' esta desmarcada.`n`nA agenda configurada NAO sera aplicada enquanto essa opcao nao estiver marcada.`n`nO que voce deseja fazer?", "The 'Enable Timer Function (automatic scheduling)' box is unchecked.`n`nYour schedule will NOT be applied until this option is checked.`n`nWhat would you like to do?", "La casilla 'Activar Funcion Temporizador (programacion automatica)' esta desmarcada.`n`nLa agenda configurada NO se aplicara mientras esta opcion no este marcada.`n`nQue deseas hacer?")
+    TmrBtnCheckApply  = @("Marcar e Aplicar", "Check & Apply", "Marcar y Aplicar")
+    TmrBtnSaveOnly    = @("Apenas Salvar", "Save Only", "Solo Guardar")
+    TmrBtnBack        = @("Voltar", "Back", "Volver")
     TempWinTitle      = @("Temperatura CPU (Suporte Core Temp)", "CPU Temperature (Core Temp Support)", "Temperatura CPU (Soporte Core Temp)")
     TempHeader        = @("Monitor de Temperatura da CPU (Core Temp)", "CPU Temperature Monitor (Core Temp)", "Monitor de Temperatura de CPU (Core Temp)")
     TempDesc1         = @("O MinerIsma oferece Suporte Inteligente ao Core Temp, renomado programa gratuito, portatil, leve e seguro, para exibir a temperatura da CPU na bandeja do sistema.", "MinerIsma offers Smart Support for Core Temp, a renowned free, portable, lightweight, and safe tool to display CPU temperature in the system tray.", "MinerIsma ofrece Soporte Inteligente para Core Temp, reconocido programa gratuito, portatil, ligero y seguro, para mostrar la temperatura de la CPU en la bandeja del sistema.")
@@ -432,9 +437,9 @@ function Get-BtcLineText {
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, PresentationCore
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
-$global:AppVersion          = "MinerIsma_v2.3.0 - Beta"
-$global:VersionNumber       = "2.3.0"
-$global:ShortVersion        = "MinerIsma v2.3.0"
+$global:AppVersion          = "MinerIsma_v2.3.1 - Beta"
+$global:VersionNumber       = "2.3.1"
+$global:ShortVersion        = "MinerIsma v2.3.1"
 $global:BtcSym              = [string][char]0x20BF
 $global:BoltSym             = [string][char]0x26A1
 $global:StarSym             = [string][char]0x2605
@@ -1015,7 +1020,7 @@ public class NonStealingForm : Form {
 }
 "@
 
-try { [ProcCtl]::SetCurrentProcessExplicitAppUserModelID("MinerIsma.SoloMiner.v2.3.0") | Out-Null } catch {}
+try { [ProcCtl]::SetCurrentProcessExplicitAppUserModelID("MinerIsma.SoloMiner.v2.3.1") | Out-Null } catch {}
 
 # ============================================================
 # FUNCOES HELPER DE INTERFACE, TEMA E CONTROLES VISUAIS
@@ -1248,14 +1253,15 @@ function Test-InternetConnected {
     try { return [System.Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable() } catch { return $true }
 }
 
-# --- Rede async (WebClient) - nao bloqueia a UI ---
+# --- Rede async (Runspace isolado) - nao bloqueia a UI ---
 if ($null -eq $global:NetResultQueue) {
     $global:NetResultQueue = [System.Collections.Concurrent.ConcurrentQueue[object]]::new()
 }
-$global:BgPriceBusy     = $false
-$global:BgUpdateBusy    = $false
+$global:BgPriceBusy       = $false
+$global:BgUpdateBusy      = $false
 $global:BgPriceStartedAt  = $null
 $global:BgUpdateStartedAt = $null
+$global:LastPriceUpdatedAt = $null
 
 function Process-NetResultQueue {
     try {
@@ -1274,21 +1280,28 @@ function Process-NetResultQueue {
             $kind = [string]$item.Kind
             if ($kind -eq "Price") {
                 $global:BgPriceBusy = $false
-                if ($item.Price -gt 0) {
+                $global:LastPriceUpdatedAt = Get-Date
+                if ([double]$item.Price -gt 0) {
                     $global:LastBtcUsdValue = [double]$item.Price
                     $global:LastBtcUsdFormatted = ([double]$item.Price).ToString("N2", [System.Globalization.CultureInfo]::InvariantCulture)
                     if ($null -ne $global:btcPriceItem) {
                         $global:btcPriceItem.Text = Get-BtcLineText "BtcNowPrefix" $global:LastBtcUsdFormatted
                     }
+                    if ($null -ne $global:statForm -and (-not $global:statForm.IsDisposed) -and ($null -ne $script:stat_lblPrizeUsd)) {
+                        $script:stat_lblPrizeUsd.Text = "$(Get-Text 'TtfPrizeUsdPref')$((3.125 * $global:LastBtcUsdValue).ToString('N2', [System.Globalization.CultureInfo]::InvariantCulture))"
+                    }
                 }
-                $cgBrl = [double]$item.CgBrlPerUsd
-                $cgEur = [double]$item.CgEurPerUsd
-                if (($cgBrl -gt 0) -and ($cgEur -gt 0)) {
-                    Set-FiatFormattedValues $cgBrl $cgEur
-                } elseif ($item.FiatOk -eq $true) {
+                if (([double]$item.BrlRate -gt 0) -or ([double]$item.EurRate -gt 0)) {
                     Set-FiatFormattedValues ([double]$item.BrlRate) ([double]$item.EurRate)
-                } elseif (($cgBrl -gt 0) -or ($cgEur -gt 0)) {
-                    Set-FiatFormattedValues $cgBrl $cgEur
+                }
+                if ($null -ne $menu -and $menu.Visible) {
+                    try { $menu.PerformLayout(); $menu.Invalidate() } catch {}
+                    try {
+                        if ($null -ne $global:itemPortalsMenu -and $global:itemPortalsMenu.DropDown.Visible) {
+                            $global:itemPortalsMenu.DropDown.PerformLayout()
+                            $global:itemPortalsMenu.DropDown.Invalidate()
+                        }
+                    } catch {}
                 }
             }
             elseif ($kind -eq "PriceFail") {
@@ -1329,68 +1342,6 @@ function Process-NetResultQueue {
             try { $global:BgUpdateBusy = $false } catch {}
         }
     }
-}
-
-function Initialize-AsyncPriceClient {
-    if ($null -ne $global:PriceWc) { return }
-    try {
-        $global:PriceWc = New-Object System.Net.WebClient
-        $global:PriceWc.Encoding = [System.Text.Encoding]::UTF8
-        try { $global:PriceWc.Headers.Remove("User-Agent") } catch {}
-        $global:PriceWc.Headers.Add("User-Agent", "MinerIsma/2.3.0")
-
-        Register-ObjectEvent -InputObject $global:PriceWc -EventName DownloadStringCompleted `
-            -SourceIdentifier "MinerIsmaPriceDone" -Action {
-            try {
-                if ($EventArgs.Cancelled -or $null -ne $EventArgs.Error) {
-                    [void]$global:NetResultQueue.Enqueue([pscustomobject]@{ Kind = "PriceFail" })
-                    return
-                }
-                $jsonText = [string]$EventArgs.Result
-                $price = 0.0; $cgBrl = 0.0; $cgEur = 0.0
-                $fiatOk = $false; $brlVal = 0.0; $eurVal = 0.0
-                try {
-                    $json = $jsonText | ConvertFrom-Json
-                    if ($json.bitcoin.usd) {
-                        $price = [double]$json.bitcoin.usd
-                        if (($price -gt 0) -and $json.bitcoin.brl) { $cgBrl = ([double]$json.bitcoin.brl) / $price }
-                        if (($price -gt 0) -and $json.bitcoin.eur) { $cgEur = ([double]$json.bitcoin.eur) / $price }
-                    }
-                } catch {}
-
-                if (-not (($cgBrl -gt 0) -and ($cgEur -gt 0))) {
-                    foreach ($fu in @(
-                        "https://api.frankfurter.app/latest?from=USD&to=BRL,EUR",
-                        "https://open.er-api.com/v6/latest/USD"
-                    )) {
-                        if (($brlVal -gt 0) -and ($eurVal -gt 0)) { break }
-                        try {
-                            $wc2 = New-Object System.Net.WebClient
-                            $wc2.Encoding = [System.Text.Encoding]::UTF8
-                            $wc2.Headers.Add("User-Agent", "MinerIsma/2.3.0")
-                            $raw = $wc2.DownloadString($fu)
-                            $wc2.Dispose()
-                            if ([string]::IsNullOrWhiteSpace($raw)) { continue }
-                            $j = $raw | ConvertFrom-Json
-                            if ($null -ne $j.rates) {
-                                if (($brlVal -le 0) -and $j.rates.BRL) { $brlVal = [double]$j.rates.BRL }
-                                if (($eurVal -le 0) -and $j.rates.EUR) { $eurVal = [double]$j.rates.EUR }
-                            }
-                        } catch {}
-                    }
-                    if (($brlVal -gt 0) -or ($eurVal -gt 0)) { $fiatOk = $true }
-                }
-
-                [void]$global:NetResultQueue.Enqueue([pscustomobject]@{
-                    Kind = "Price"; Price = $price
-                    CgBrlPerUsd = $cgBrl; CgEurPerUsd = $cgEur
-                    FiatOk = $fiatOk; BrlRate = $brlVal; EurRate = $eurVal
-                })
-            } catch {
-                [void]$global:NetResultQueue.Enqueue([pscustomobject]@{ Kind = "PriceFail" })
-            }
-        } | Out-Null
-    } catch {}
 }
 
 function Measure-PoolLatency {
@@ -1803,10 +1754,15 @@ $global:PreviousSafeNode     = $false
 $global:NextProcessVerifyAt  = (Get-Date).AddHours(6)
 
 function Get-WalletSeal {
-    param([string]$WalletVal, [string]$PoolVal, [bool]$NodeVal)
+    param(
+        [string]$WalletVal,
+        [string]$PoolVal,
+        [bool]$NodeVal,
+        [string]$SaltPrefix = "MinerIsma-WalletSeal-Core"
+    )
     $sha = $null
     try {
-        $raw   = "MinerIsma-Seal-v2.3.0|$($WalletVal.Trim())|$($PoolVal.Trim())|$NodeVal"
+        $raw   = "$SaltPrefix|$($WalletVal.Trim())|$($PoolVal.Trim())|$NodeVal"
         $bytes = [System.Text.Encoding]::UTF8.GetBytes($raw)
         $sha   = [System.Security.Cryptography.SHA256]::Create()
         $hash  = $sha.ComputeHash($bytes)
@@ -1816,6 +1772,19 @@ function Get-WalletSeal {
     } finally {
         if ($null -ne $sha) { $sha.Dispose() }
     }
+}
+
+function Test-AnyValidWalletSeal {
+    param([string]$SealHex, [string]$WalletVal, [string]$PoolVal, [bool]$NodeVal)
+    if ([string]::IsNullOrWhiteSpace($SealHex)) { return $false }
+    $cleanSeal = $SealHex.Trim().ToLower()
+    foreach ($prefix in @("MinerIsma-WalletSeal-Core", "MinerIsma-Seal-v2.3.1", "MinerIsma-Seal-v2.3.0", "MinerIsma-Seal-v2.2.2")) {
+        $candidate = Get-WalletSeal $WalletVal $PoolVal $NodeVal $prefix
+        if ((-not [string]::IsNullOrWhiteSpace($candidate)) -and ($cleanSeal -eq $candidate)) {
+            return $true
+        }
+    }
+    return $false
 }
 
 function Format-MaskedWallet {
@@ -2126,7 +2095,7 @@ function Test-ConfigIntegrity {
     if (-not (Test-WalletConfigured)) { return }
 
     $backupWallet = ""
-    $backupPool   = ""
+    $backupPool   = $global:DefaultPoolUrl
     $backupNode   = $false
     $backupSeal   = ""
     if (Test-Path -LiteralPath $global:BackupConfigFile) {
@@ -2139,36 +2108,55 @@ function Test-ConfigIntegrity {
         } catch {}
     }
 
+    $backupHasWallet = (-not [string]::IsNullOrWhiteSpace($backupWallet))
+    $backupSealValid = $backupHasWallet -and (Test-AnyValidWalletSeal $backupSeal $backupWallet $backupPool $backupNode)
+    $sameAsBackup    = $backupHasWallet -and
+                       ($global:Wallet.Trim() -eq $backupWallet.Trim()) -and
+                       ($global:PoolUrl.Trim() -eq $backupPool.Trim()) -and
+                       ($global:UseLocalNode -eq $backupNode)
+
     $expectedSeal = Get-WalletSeal $global:Wallet $global:PoolUrl $global:UseLocalNode
     $loadedSeal   = $global:LoadedWalletSeal.Trim().ToLower()
 
     if (-not [string]::IsNullOrWhiteSpace($loadedSeal)) {
-        if ($expectedSeal -ne $loadedSeal) {
-            $global:ConfigTamperDetected = $true
-            if (-not [string]::IsNullOrWhiteSpace($backupWallet)) {
-                $bCheck = Get-WalletSeal $backupWallet $backupPool $backupNode
-                if (([string]::IsNullOrWhiteSpace($backupSeal)) -or ($bCheck -eq $backupSeal)) {
-                    $global:PreviousSafeWallet = $backupWallet
-                    if (-not [string]::IsNullOrWhiteSpace($backupPool)) { $global:PreviousSafePool = $backupPool }
-                    $global:PreviousSafeNode = $backupNode
-                }
-            }
-        } else {
+        if (Test-AnyValidWalletSeal $loadedSeal $global:Wallet $global:PoolUrl $global:UseLocalNode) {
             $global:PreviousSafeWallet = $global:Wallet
             $global:PreviousSafePool   = $global:PoolUrl
             $global:PreviousSafeNode   = $global:UseLocalNode
-            try { Copy-Item -LiteralPath $global:ConfigFile -Destination $global:BackupConfigFile -Force -ErrorAction SilentlyContinue } catch {}
+            if ($loadedSeal -ne $expectedSeal) {
+                Save-MinerConfig
+            } else {
+                try { Copy-Item -LiteralPath $global:ConfigFile -Destination $global:BackupConfigFile -Force -ErrorAction SilentlyContinue } catch {}
+            }
+        } elseif ($backupSealValid -and $sameAsBackup) {
+            # Recuperacao de arquivo com valores identicos ao backup autenticado: ressela sem alarme falso
+            $global:PreviousSafeWallet = $global:Wallet
+            $global:PreviousSafePool   = $global:PoolUrl
+            $global:PreviousSafeNode   = $global:UseLocalNode
+            Save-MinerConfig
+        } else {
+            $global:ConfigTamperDetected = $true
+            if ($backupSealValid -or ($backupHasWallet -and [string]::IsNullOrWhiteSpace($backupSeal))) {
+                $global:PreviousSafeWallet = $backupWallet
+                $global:PreviousSafePool   = $backupPool
+                $global:PreviousSafeNode   = $backupNode
+            }
         }
-    } elseif (-not [string]::IsNullOrWhiteSpace($backupSeal)) {
-        $global:ConfigTamperDetected = $true
-        $bCheck = Get-WalletSeal $backupWallet $backupPool $backupNode
-        if ((-not [string]::IsNullOrWhiteSpace($backupWallet)) -and ($bCheck -eq $backupSeal)) {
-            $global:PreviousSafeWallet = $backupWallet
-            if (-not [string]::IsNullOrWhiteSpace($backupPool)) { $global:PreviousSafePool = $backupPool }
-            $global:PreviousSafeNode = $backupNode
+    } elseif ($backupSealValid) {
+        if ($sameAsBackup) {
+            # Arquivo restaurado/recriado sem selo, mas com a mesma carteira/pool do backup: ressela silenciosamente
+            $global:PreviousSafeWallet = $global:Wallet
+            $global:PreviousSafePool   = $global:PoolUrl
+            $global:PreviousSafeNode   = $global:UseLocalNode
+            Save-MinerConfig
+        } else {
+            $global:ConfigTamperDetected = $true
+            $global:PreviousSafeWallet   = $backupWallet
+            $global:PreviousSafePool     = $backupPool
+            $global:PreviousSafeNode     = $backupNode
         }
     } else {
-        # Primeira execucao na v2.3.0 (migracao da v2.2.2): gera o selo automaticamente agora
+        # Migracao de versao anterior sem selo: gera o selo permanente automaticamente
         $global:PreviousSafeWallet = $global:Wallet
         $global:PreviousSafePool   = $global:PoolUrl
         $global:PreviousSafeNode   = $global:UseLocalNode
@@ -2672,6 +2660,87 @@ function Show-WalletConfig {
     $global:walletForm.Show()
 }
 
+function Show-TimerUncheckedConfirmDialog {
+    param([System.Windows.Forms.Form]$OwnerForm)
+    $dlg = New-Object System.Windows.Forms.Form
+    $dlg.Text            = "$($global:ShortVersion) - $(Get-Text 'TmrOffWarnTitle')"
+    $dlg.AutoScaleMode   = [System.Windows.Forms.AutoScaleMode]::None
+    $dlg.Size            = New-Object System.Drawing.Size(540, 255)
+    $dlg.StartPosition   = if ($null -ne $OwnerForm) { "CenterParent" } else { "CenterScreen" }
+    $dlg.BackColor       = Get-WindowBgColor
+    $dlg.FormBorderStyle = "FixedDialog"
+    $dlg.MaximizeBox     = $false
+    $dlg.MinimizeBox     = $false
+    $dlg.ShowInTaskbar   = $false
+    $dlg.ShowIcon        = $true
+    $dlg.Icon            = $global:AppIcon
+
+    $script:tmrDlgChoice = "BACK"
+
+    $fTitle = New-Object System.Drawing.Font("Segoe UI", 12, [System.Drawing.FontStyle]::Bold)
+    $fBody  = New-Object System.Drawing.Font("Segoe UI", 9.75, [System.Drawing.FontStyle]::Regular)
+    $fBtn   = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+
+    $lblTitle = New-UiLabel (Get-Text "TmrOffWarnTitle") 20 14 484 26 $fTitle (Get-AccentOrangeColor)
+    $lblTitle.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
+
+    $lblMsg = New-UiLabel (Get-Text "TmrOffWarnMsg") 20 48 484 108 $fBody (Get-PrimaryTextColor)
+    $lblMsg.TextAlign = [System.Drawing.ContentAlignment]::TopLeft
+
+    $btnApply = New-Object System.Windows.Forms.Button
+    $btnApply.Text     = Get-Text "TmrBtnCheckApply"
+    $btnApply.Location = New-Object System.Drawing.Point(20, 168)
+    $btnApply.Size     = New-Object System.Drawing.Size(166, 38)
+    $btnApply.Font     = $fBtn
+    Set-ObsidianButtonStyle $btnApply $true
+    $btnApply.Add_Click({
+        $script:tmrDlgChoice = "APPLY"
+        $dlg.DialogResult    = [System.Windows.Forms.DialogResult]::OK
+        $dlg.Close()
+    })
+
+    $btnSaveOnly = New-Object System.Windows.Forms.Button
+    $btnSaveOnly.Text     = Get-Text "TmrBtnSaveOnly"
+    $btnSaveOnly.Location = New-Object System.Drawing.Point(198, 168)
+    $btnSaveOnly.Size     = New-Object System.Drawing.Size(156, 38)
+    $btnSaveOnly.Font     = New-Object System.Drawing.Font("Segoe UI", 9.5)
+    Set-ObsidianButtonStyle $btnSaveOnly $false
+    $btnSaveOnly.Add_Click({
+        $script:tmrDlgChoice = "SAVE_ONLY"
+        $dlg.DialogResult    = [System.Windows.Forms.DialogResult]::Yes
+        $dlg.Close()
+    })
+
+    $btnBack = New-Object System.Windows.Forms.Button
+    $btnBack.Text     = Get-Text "TmrBtnBack"
+    $btnBack.Location = New-Object System.Drawing.Point(366, 168)
+    $btnBack.Size     = New-Object System.Drawing.Size(138, 38)
+    $btnBack.Font     = New-Object System.Drawing.Font("Segoe UI", 9.5)
+    Set-ObsidianButtonStyle $btnBack $false
+    $btnBack.Add_Click({
+        $script:tmrDlgChoice = "BACK"
+        $dlg.DialogResult    = [System.Windows.Forms.DialogResult]::Cancel
+        $dlg.Close()
+    })
+
+    $dlg.AcceptButton = $btnApply
+    $dlg.CancelButton = $btnBack
+    $dlg.Controls.AddRange(@($lblTitle, $lblMsg, $btnApply, $btnSaveOnly, $btnBack))
+    $dlg.Add_Shown({
+        Set-WindowDarkTheme $dlg
+        $btnApply.Focus() | Out-Null
+    })
+
+    if ($null -ne $OwnerForm) {
+        [void]$dlg.ShowDialog($OwnerForm)
+    } else {
+        [void]$dlg.ShowDialog()
+    }
+    $res = $script:tmrDlgChoice
+    $dlg.Dispose()
+    return $res
+}
+
 function Show-TimerConfig {
     if ($null -ne $global:timerForm -and (-not $global:timerForm.IsDisposed)) {
         if ($global:timerForm.WindowState -eq "Minimized") { $global:timerForm.WindowState = "Normal" }
@@ -2925,6 +2994,16 @@ function Show-TimerConfig {
     Set-ObsidianButtonStyle $script:tmr_btnSave $false
     $script:tmr_btnSave.Add_Click({
         $newEnabled = [bool]$script:tmr_chkEnable.Checked
+        if (-not $newEnabled) {
+            $choice = Show-TimerUncheckedConfirmDialog $global:timerForm
+            if ($choice -eq "APPLY") {
+                $newEnabled = $true
+                $script:tmr_chkEnable.Checked = $true
+            } elseif ($choice -ne "SAVE_ONLY") {
+                return
+            }
+        }
+
         $baseIdx    = [Math]::Max(0, $script:tmr_cmbBase.SelectedIndex)
         $newBaseAct = $script:tmr_actionCodes[$baseIdx]
         $uiSlots    = & $script:tmr_readUiSlots
@@ -4123,9 +4202,9 @@ function Invoke-BlockAlert {
     $global:alertForm.Show()
 }
 
-# ===============================================================
-# API DO BITCOIN (COINGECKO) + DOLAR/EURO COMERCIAL (MULTI-FONTE)
-# ===============================================================
+# =================================================================
+# API DO BITCOIN (MULTI-FONTE) + DOLAR/EURO COMERCIAL EM TEMPO REAL
+# =================================================================
 function Update-FiatMenuLabel {
     if ($null -eq $global:usdBrlPriceItem) { return }
     $valStr = if ($global:Language -eq "PT") { $global:LastUsdBrlFormatted } else { $global:LastUsdEurFormatted }
@@ -4153,88 +4232,178 @@ function Set-FiatFormattedValues {
     Update-FiatMenuLabel
 }
 
-function Update-UsdBrlPrice {
-    if (-not (Test-InternetConnected)) { return $false }
-    $brlVal = 0.0; $eurVal = 0.0
-
-    # Fallback 1: Frankfurter (Taxa de referencia BCE - gratuita, sem chave)
-    try {
-        $raw1 = Fetch-UrlTextContent "https://api.frankfurter.app/latest?from=USD&to=BRL,EUR"
-        if (-not [string]::IsNullOrWhiteSpace($raw1) -and $raw1.Trim().StartsWith("{")) {
-            $j1 = $raw1 | ConvertFrom-Json
-            if (($null -ne $j1.rates) -and ($null -ne $j1.rates.BRL)) { $brlVal = [double]$j1.rates.BRL }
-            if (($null -ne $j1.rates) -and ($null -ne $j1.rates.EUR)) { $eurVal = [double]$j1.rates.EUR }
-        }
-    } catch {}
-
-    # Fallback 2: Open ER-API (Fallback comercial gratuito)
-    if (($brlVal -le 0) -or ($eurVal -le 0)) {
-        try {
-            $raw2 = Fetch-UrlTextContent "https://open.er-api.com/v6/latest/USD"
-            if (-not [string]::IsNullOrWhiteSpace($raw2) -and $raw2.Trim().StartsWith("{")) {
-                $j2 = $raw2 | ConvertFrom-Json
-                if (($brlVal -le 0) -and ($null -ne $j2.rates) -and ($null -ne $j2.rates.BRL)) { $brlVal = [double]$j2.rates.BRL }
-                if (($eurVal -le 0) -and ($null -ne $j2.rates) -and ($null -ne $j2.rates.EUR)) { $eurVal = [double]$j2.rates.EUR }
-            }
-        } catch {}
-    }
-
-    # Fallback 3: AwesomeAPI (Fallback legado)
-    if (($brlVal -le 0) -or ($eurVal -le 0)) {
-        try {
-            $raw3 = Fetch-UrlTextContent $global:FiatPriceUrl
-            if (-not [string]::IsNullOrWhiteSpace($raw3) -and $raw3.Trim().StartsWith("{")) {
-                $j3 = $raw3 | ConvertFrom-Json
-                if (($brlVal -le 0) -and ($null -ne $j3.USDBRL) -and ($null -ne $j3.USDBRL.bid)) {
-                    $brlVal = [double]::Parse([string]$j3.USDBRL.bid, [System.Globalization.CultureInfo]::InvariantCulture)
-                }
-                if (($eurVal -le 0) -and ($null -ne $j3.USDEUR) -and ($null -ne $j3.USDEUR.bid)) {
-                    $eurVal = [double]::Parse([string]$j3.USDEUR.bid, [System.Globalization.CultureInfo]::InvariantCulture)
-                }
-            }
-        } catch {}
-    }
-
-    if (($brlVal -gt 0) -or ($eurVal -gt 0)) {
-        Set-FiatFormattedValues $brlVal $eurVal
-        return $true
-    }
-    return $false
-}
-
 function Update-BtcPrice {
-    if ($global:BgPriceBusy) { return }
+    param([bool]$Force = $false)
     if (-not (Test-InternetConnected)) { return }
-    try { Initialize-AsyncPriceClient } catch {}
-    if ($null -eq $global:PriceWc) { return }
+    if ($global:BgPriceBusy) {
+        if ($Force -and ($null -ne $global:BgPriceStartedAt) -and (((Get-Date) - $global:BgPriceStartedAt).TotalSeconds -gt 5)) {
+            $global:BgPriceBusy = $false
+        } else {
+            return
+        }
+    }
 
     $global:BgPriceBusy = $true
     $global:BgPriceStartedAt = Get-Date
-    $url = $global:BtcPriceUrl + "&t=" + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()
+    $btcUrl  = [string]$global:BtcPriceUrl
+    $fiatUrl = [string]$global:FiatPriceUrl
+
     try {
-        if ($global:PriceWc.IsBusy) {
-            try { $global:PriceWc.CancelAsync() } catch {}
-        }
-        $global:PriceWc.DownloadStringAsync([System.Uri]$url)
-    } catch {
-        $global:BgPriceBusy = $false
-        try {
-            $req = [System.Net.WebRequest]::Create($url)
-            $req.Method = "GET"; $req.Timeout = 2500; $req.UserAgent = "MinerIsma/2.3.0"
-            $res = $req.GetResponse(); $stream = $res.GetResponseStream()
-            $reader = New-Object System.IO.StreamReader($stream)
-            $jsonText = $reader.ReadToEnd()
-            $reader.Close(); $stream.Close(); $res.Close()
-            $json = $jsonText | ConvertFrom-Json
-            if ($json.bitcoin.usd) {
-                $price = [double]$json.bitcoin.usd
-                $global:LastBtcUsdValue = $price
-                $global:LastBtcUsdFormatted = $price.ToString("N2", [System.Globalization.CultureInfo]::InvariantCulture)
-                if ($null -ne $global:btcPriceItem) {
-                    $global:btcPriceItem.Text = Get-BtcLineText "BtcNowPrefix" $global:LastBtcUsdFormatted
+        $runspace = [runspacefactory]::CreateRunspace()
+        $runspace.Open()
+        $ps = [powershell]::Create()
+        $ps.Runspace = $runspace
+        [void]$ps.AddScript({
+            param([string]$BtcApiUrl, [string]$FiatApiUrl)
+            try { [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12 -bor 3072 -bor 12288 } catch {
+                try { [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12 } catch {}
+            }
+
+            $fetchJson = {
+                param([string]$TargetUrl)
+                if ([string]::IsNullOrWhiteSpace($TargetUrl)) { return "" }
+                $res = $null; $stream = $null; $reader = $null
+                try {
+                    $req = [System.Net.HttpWebRequest]::Create($TargetUrl)
+                    $req.Method = "GET"
+                    $req.Timeout = 5000
+                    $req.ReadWriteTimeout = 5000
+                    $req.KeepAlive = $false
+                    $req.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MinerIsma/2.3.1"
+                    $req.Headers.Add("Cache-Control", "no-cache, no-store, max-age=0")
+                    $req.Headers.Add("Pragma", "no-cache")
+                    $res = $req.GetResponse()
+                    $stream = $res.GetResponseStream()
+                    $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
+                    return $reader.ReadToEnd()
+                } catch {
+                    return ""
+                } finally {
+                    if ($null -ne $reader) { try { $reader.Close() } catch {} }
+                    if ($null -ne $stream) { try { $stream.Close() } catch {} }
+                    if ($null -ne $res)    { try { $res.Close() } catch {} }
                 }
             }
-        } catch {}
+
+            $btcUsd = 0.0; $cgBrl = 0.0; $cgEur = 0.0
+            $brlVal = 0.0; $eurVal = 0.0
+            $inv = [System.Globalization.CultureInfo]::InvariantCulture
+
+            # 1. Bitcoin USD (CoinGecko sem query-string anti-cache + Coinbase + Mempool.space)
+            $rawCg = & $fetchJson $BtcApiUrl
+            if (-not [string]::IsNullOrWhiteSpace($rawCg) -and $rawCg.Trim().StartsWith("{")) {
+                try {
+                    $jCg = $rawCg | ConvertFrom-Json
+                    if ($null -ne $jCg.bitcoin -and $null -ne $jCg.bitcoin.usd) {
+                        $btcUsd = [double]$jCg.bitcoin.usd
+                        if (($btcUsd -gt 0) -and ($null -ne $jCg.bitcoin.brl)) { $cgBrl = ([double]$jCg.bitcoin.brl) / $btcUsd }
+                        if (($btcUsd -gt 0) -and ($null -ne $jCg.bitcoin.eur)) { $cgEur = ([double]$jCg.bitcoin.eur) / $btcUsd }
+                    }
+                } catch {}
+            }
+            if ($btcUsd -le 0) {
+                $rawCb = & $fetchJson "https://api.coinbase.com/v2/prices/BTC-USD/spot"
+                if (-not [string]::IsNullOrWhiteSpace($rawCb) -and $rawCb.Trim().StartsWith("{")) {
+                    try {
+                        $jCb = $rawCb | ConvertFrom-Json
+                        if ($null -ne $jCb.data -and (-not [string]::IsNullOrWhiteSpace([string]$jCb.data.amount))) {
+                            $btcUsd = [double]::Parse([string]$jCb.data.amount, $inv)
+                        }
+                    } catch {}
+                }
+            }
+            if ($btcUsd -le 0) {
+                $rawMp = & $fetchJson "https://mempool.space/api/v1/prices"
+                if (-not [string]::IsNullOrWhiteSpace($rawMp) -and $rawMp.Trim().StartsWith("{")) {
+                    try {
+                        $jMp = $rawMp | ConvertFrom-Json
+                        if ($null -ne $jMp.USD) { $btcUsd = [double]$jMp.USD }
+                    } catch {}
+                }
+            }
+
+            # 2. Dolar e Euro Comercial em tempo real (AwesomeAPI -> CoinGecko -> Open ER-API / Frankfurter)
+            $rawAw = & $fetchJson $FiatApiUrl
+            if (-not [string]::IsNullOrWhiteSpace($rawAw) -and $rawAw.Trim().StartsWith("{")) {
+                try {
+                    $jAw = $rawAw | ConvertFrom-Json
+                    if (($null -ne $jAw.USDBRL) -and (-not [string]::IsNullOrWhiteSpace([string]$jAw.USDBRL.bid))) {
+                        $brlVal = [double]::Parse([string]$jAw.USDBRL.bid, $inv)
+                    }
+                    if (($null -ne $jAw.USDEUR) -and (-not [string]::IsNullOrWhiteSpace([string]$jAw.USDEUR.bid))) {
+                        $eurVal = [double]::Parse([string]$jAw.USDEUR.bid, $inv)
+                    }
+                } catch {}
+            }
+            if (($brlVal -le 0) -and ($cgBrl -gt 0)) { $brlVal = $cgBrl }
+            if (($eurVal -le 0) -and ($cgEur -gt 0)) { $eurVal = $cgEur }
+
+            if (($brlVal -le 0) -or ($eurVal -le 0)) {
+                foreach ($fu in @(
+                    "https://open.er-api.com/v6/latest/USD",
+                    "https://api.frankfurter.app/latest?from=USD&to=BRL,EUR"
+                )) {
+                    if (($brlVal -gt 0) -and ($eurVal -gt 0)) { break }
+                    $rawEx = & $fetchJson $fu
+                    if (-not [string]::IsNullOrWhiteSpace($rawEx) -and $rawEx.Trim().StartsWith("{")) {
+                        try {
+                            $jEx = $rawEx | ConvertFrom-Json
+                            if ($null -ne $jEx.rates) {
+                                if (($brlVal -le 0) -and ($null -ne $jEx.rates.BRL)) { $brlVal = [double]$jEx.rates.BRL }
+                                if (($eurVal -le 0) -and ($null -ne $jEx.rates.EUR)) { $eurVal = [double]$jEx.rates.EUR }
+                            }
+                        } catch {}
+                    }
+                }
+            }
+
+            return [pscustomobject]@{
+                Price   = $btcUsd
+                BrlRate = $brlVal
+                EurRate = $eurVal
+            }
+        }).AddArgument($btcUrl).AddArgument($fiatUrl)
+
+        $handle = $ps.BeginInvoke()
+        if ($null -eq $global:PriceAsyncState) {
+            $global:PriceAsyncState = [pscustomobject]@{ PS = $null; Handle = $null; RS = $null }
+        }
+        $global:PriceAsyncState.PS     = $ps
+        $global:PriceAsyncState.Handle = $handle
+        $global:PriceAsyncState.RS     = $runspace
+    } catch {
+        $global:BgPriceBusy = $false
+    }
+}
+
+function Complete-BtcPriceAsyncIfNeeded {
+    try {
+        if ($null -eq $global:PriceAsyncState -or $null -eq $global:PriceAsyncState.Handle) { return }
+        if (-not $global:PriceAsyncState.Handle.IsCompleted) { return }
+        $ps     = $global:PriceAsyncState.PS
+        $handle = $global:PriceAsyncState.Handle
+        $rs     = $global:PriceAsyncState.RS
+        $global:PriceAsyncState.PS     = $null
+        $global:PriceAsyncState.Handle = $null
+        $global:PriceAsyncState.RS     = $null
+        $output = $null
+        try { $output = $ps.EndInvoke($handle) } catch {}
+        try { $ps.Dispose() } catch {}
+        try { if ($null -ne $rs) { $rs.Close(); $rs.Dispose() } } catch {}
+
+        $resObj = if ($null -ne $output -and $output.Count -gt 0) { $output[0] } else { $null }
+        if (($null -ne $resObj) -and (([double]$resObj.Price -gt 0) -or ([double]$resObj.BrlRate -gt 0) -or ([double]$resObj.EurRate -gt 0))) {
+            [void]$global:NetResultQueue.Enqueue([pscustomobject]@{
+                Kind    = "Price"
+                Price   = [double]$resObj.Price
+                BrlRate = [double]$resObj.BrlRate
+                EurRate = [double]$resObj.EurRate
+            })
+        } else {
+            [void]$global:NetResultQueue.Enqueue([pscustomobject]@{ Kind = "PriceFail" })
+        }
+    } catch {
+        $global:BgPriceBusy = $false
     }
 }
 
@@ -4785,7 +4954,7 @@ function Invoke-ApplyTimerSchedule {
 }
 
 # ============================================================
-# MENUS DO TRAY E SUBMENUS COM CRIADOR AUTOMATICO (V2.3.0)
+# MENUS DO TRAY E SUBMENUS COM CRIADOR AUTOMATICO (V2.3.1)
 # ============================================================
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $script:KeepMenuOpenOnLangChange = $false
@@ -4836,7 +5005,7 @@ function Add-MenuLink {
 
 $global:notifyIcon.Add_MouseClick({ param($s, $e) if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Left) { Toggle-LogWindow } })
 
-# 1. Cabecalho Laranja: Icone Update + MinerIsma v2.3.0 + Tema e Idioma [BR]
+# 1. Cabecalho Laranja: Icone Update + MinerIsma v2.3.1 + Tema e Idioma [BR]
 $headerItem = New-Object System.Windows.Forms.ToolStripMenuItem("$($global:ShortVersion)                    ")
 $headerItem.Name = "HeaderItem"; $headerItem.Padding = New-Object System.Windows.Forms.Padding(0, 4, 0, 4)
 $headerItem.ForeColor = [System.Drawing.Color]::FromArgb(255, 247, 147, 26)
@@ -4886,10 +5055,10 @@ $headerItem.Add_MouseDown({
 $menu.Items.Add($headerItem) | Out-Null
 $menu.Items.Add("-") | Out-Null
 
-# 2. Bitcoin Agora (CoinGecko) clicavel abrindo CoinGecko
+# 2. Bitcoin Agora (CoinGecko) clicavel abrindo CoinGecko e atualizando cotacao
 $global:btcPriceItem = New-Object System.Windows.Forms.ToolStripMenuItem((Get-BtcLineText "BtcUpdating"))
 $global:btcPriceItem.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
-$global:btcPriceItem.Add_Click({ Start-Process $global:UrlCoinGecko })
+$global:btcPriceItem.Add_Click({ try { $menu.Close(); [System.Windows.Forms.Application]::DoEvents() } catch {}; Update-BtcPrice -Force $true; Start-Process $global:UrlCoinGecko })
 $menu.Items.Add($global:btcPriceItem) | Out-Null
 $menu.Items.Add("-") | Out-Null
 
@@ -4962,7 +5131,7 @@ $global:itemPortalsMenu = Add-MenuLink $menu "MenuPortals" $null
 Add-MenuHeader $global:itemPortalsMenu "UsefulLinksHdr" | Out-Null
 $global:usdBrlPriceItem = New-Object System.Windows.Forms.ToolStripMenuItem((Get-Text "UsdUpdating"))
 $global:usdBrlPriceItem.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
-$global:usdBrlPriceItem.Add_Click({ try { $menu.Close(); [System.Windows.Forms.Application]::DoEvents() } catch {}; Update-BtcPrice; Start-Process $global:UrlCalcConverter })
+$global:usdBrlPriceItem.Add_Click({ try { $menu.Close(); [System.Windows.Forms.Application]::DoEvents() } catch {}; Update-BtcPrice -Force $true; Start-Process $global:UrlCalcConverter })
 $global:itemPortalsMenu.DropDownItems.Add($global:usdBrlPriceItem) | Out-Null
 $global:itemPortalsMenu.DropDownItems.Add("-") | Out-Null
 
@@ -5319,6 +5488,9 @@ function Set-AppLanguage {
 
 $menu.Add_Opening({
     $script:KeepMenuOpenOnLangChange        = $false
+    if (($null -eq $global:LastPriceUpdatedAt) -or (((Get-Date) - $global:LastPriceUpdatedAt).TotalSeconds -ge 25)) {
+        Update-BtcPrice
+    }
     [ObsidianMenuColors]::CurrentLangBadge  = if ($global:Language -eq "PT") { "BR" } else { $global:Language }
     [ObsidianMenuColors]::IsUpdateAvailable = $global:UpdateAvailable
     $global:itemCopyShareLink.Text          = Get-Text "MenuCopyLink"
@@ -5405,6 +5577,7 @@ $timer.Interval = 300
 $timer.Add_Tick({
     try {
         Process-NetResultQueue
+        Complete-BtcPriceAsyncIfNeeded
         Complete-MinerUpdateAsyncIfNeeded
         if ($global:IsPaused) {
             if (($null -ne $global:PauseResumeAt) -and ((Get-Date) -ge ($global:PauseResumeAt))) { Invoke-ResumeMining $true }

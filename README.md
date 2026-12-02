@@ -1,21 +1,21 @@
-# MinerIsma v2.3.0 (Beta) — Gerenciador de Mineração Solo de Bitcoin
+# MinerIsma v2.3.1 (Beta) — Gerenciador de Mineração Solo de Bitcoin
 
 ## ⚖️ License
 This project is licensed under the [GPLv3](LICENSE).
 See the LICENSE file in the resources folder for more details.
 ```
 ===============================================================================
-MinerIsma v2.3.0 Beta - MinerManager.ps1 - Gerenciador Miner Solo BTC Tray Icon
+MinerIsma v2.3.1 Beta - MinerManager.ps1 - Gerenciador Miner Solo BTC Tray Icon
 ===============================================================================
   PROOF OF EXISTENCE / PRIOR ART RECORD / INTELLECTUAL PROPERTY REGISTRATION
 -------------------------------------------------------------------------------
-Registered Previous Version : MinerIsma_v2.2.0.exe - Consolidated File Hex Hash:
- (0x)35AD052448BEA5CFA23609F84C156ED79A79ADAAD8BCA20CB2B5C387DC323E8E
+Registered Previous Version : MinerIsma_v2.3.0.exe - Consolidated File Hex Hash:
+ (0x)EB4078AD16B74E1BA3FD8BCB3ECE5492C91E7F1EA0104FDBF3E749E4487F293B
 Blockchain Network Polygon Mainnet / Ethereum Mainnet - Transaction ID:
-etherscan.io: 0x9382bd53eb59f3728d51a067a3a2b96c9733c0660bc0f74e941355b6cfd2f6bd 
+etherscan.io: 0x7d849c4e9ccbe31cc69dd7873de3427c531b769630bcb35d7ceeada9c8a267fe 
 Subscriber Wallet copyright holders: 0xF72C0Ee272eEf5c52018dA877ED2EF61c9434015
 Copyright (c) MCIsma /2026 GNU General Public License v3.0 - resources\LICENSE⚖️
-Algoritmo Hash: SHA-256 (Get-FileHash) Timestamp: 2026-11-16 19:41 UTC-03 LOCAL
+Algoritmo Hash: SHA-256 (Get-FileHash) Timestamp: Dec-01-2026 02:41:47 PM UTC-03
 Technical Note: Each record attests to the integrity and precedence of the
 complete package corresponding to the immediately preceding Consolidated Version
 A detailed version history is available at: resources\RELEASE_NOTES.md.
@@ -42,6 +42,8 @@ Copyright (c) MCIsma / 2026 `emcis77@proton.me` / EVM: 0xF72C0Ee272eEf5c52018dA8
   Due to the nature of cryptographic mining algorithms, antivirus software and Windows Defender frequently trigger "false positive" alerts (such as PUP or CoinMiner detections). The entire source code for MinerIsma and its underlying engines is transparent, auditable, and distributed under the **GNU General Public License v3.0 (GPLv3)**.
 - **Secure and Audited Engine:**  
   The application utilizes the well-established and audited **`cpuminer-opt` (v26.1) engine—developed by JayDDee**—it is open-source and widely trusted within the crypto community.
+- **Local Security & Integrity (Anti-Tampering):**
+  Local SHA-256 integrity seal for configuration files (100% USB/portable-friendly), preventive lock on unauthorized external changes with a **Restore Address** button, masked wallet display in the Console title bar, and silent process integrity verification at startup and every 6 hours.
 - **Immutable Record on Blockchain:**  
   The integrity and authorship of the codebase are secured via an official intellectual property record and proof of existence, anchored on the **Polygon Mainnet** or **Ethereum Mainnet** blockchains. All such perpetual transactions are signed by the copyright holders using the EVM-compatible wallet: `0xF72C0Ee272eEf5c52018dA877ED2EF61c9434015`.
 
@@ -106,7 +108,6 @@ For full details, please check the [PRIVACY.md](PRIVACY.md) file.
 - **Advanced Mode (Latency Test, Own Node & Hard Profile):** Features a real-time **Pool/Node Latency Tester** (TCP/ICMP Ping), **Noble User Mode** for mining directly to your own Bitcoin Core node via RPC (`127.0.0.1:8332`), and **Hard User Mode** for custom thread/affinity configurations with profile recovery.
 - **Educational & Useful Content:** Curated resources for learning about money, Bitcoin and freedom, crypto-assets, financial markets, security, and privacy—plus real-time Bitcoin, Dollar, and Euro price tracking.
 - **High-Efficiency Engine:** The engine driving the impressive mining performance of MinerIsma is the powerful *cpuminer-opt*, optimized by JayDDee. It is capable of delivering at least 50 times the power of a "NerdMiner" device, using only a single thread of your computer! Depending on your processor, this performance can actually exceed 300 times that of a NerdMiner on a single thread.
-- **Local Security & Integrity (Anti-Tampering):** Local SHA-256 integrity seal for configuration files (100% USB/portable-friendly), preventive lock on unauthorized external changes with a **Restore Address** button, masked wallet display in the Console title bar, and silent process integrity verification at startup and every 6 hours.
 - **Smart Timer Function (Power & Schedule Automation):** Automate your mining routine with a **Base Profile** + up to **5 custom schedule slots (Fx1–Fx5)** by days of the week and times. Automatically switch between light daytime profiles, higher power or **Hard Profile** overnight, and scheduled pauses — featuring anti-thermal-cycling protection (1-hour minimum per slot), overlap conflict detection, seamless Pulse Mode coexistence, and automatic CPU thread adaptation for portable USB usage.
 - **Smart CPU Temperature Support in System Tray:** Seamless integration with **Core Temp** (64-bit portable) via **Miner Panel → CPU Temperature**. It comes with an optimized pre-configuration, and a 2-click assistant that downloads from the official site, automatically extracts into the `temperature` folder, and launches monitoring — The initiative aims to encourage the use of CPU temperature monitoring during mining, a vital precaution for proper operation and part of the learning process.
 
@@ -285,7 +286,7 @@ MinerIsma is 100% free and open-source. If the project has helped you, provided 
 <a id="readme-em-portugues-br"></a>
 # README em Português BR
 
-*(⬆️ [Back to English / Voltar ao Topo](#minerisma-v222-beta--gerenciador-de-mineração-solo-de-bitcoin))*
+*(⬆️ [Back to English / Voltar ao Topo](#top))*
 
 ---
 
@@ -301,6 +302,8 @@ O **MinerIsma** foi desenvolvido para transformar qualquer computador com Window
   Devido à natureza dos algoritmos de mineração criptográfica, softwares antivírus e o Windows Defender frequentemente emitem alertas de "falso positivo" (PUP/CoinMiner). Todo o código do MinerIsma e seus motores são transparentes, auditáveis e distribuídos sob licença livre **GNU General Public License v3.0 (GPLv3)**.
 - **Motor Seguro e Auditado:**  
   O aplicativo utiliza como motor de computação o consagrado e auditado **`cpuminer-opt` (v26.1) desenvolvido e otimizado por JayDDee**, com código aberto e ampla confiabilidade na comunidade cripto.
+- **Segurança Local e Integridade (Anti-Adulteração):** 
+  Selo de integridade SHA-256 no arquivo de configuração (100% portátil), bloqueio preventivo diante de alterações externas não autorizadas com botão **Restaurar Endereço**, exibição mascarada da carteira no título do Console e auditoria silenciosa do processo na partida e a cada 6 horas.
 - **Registro Imutável em Blockchain:**  
   A integridade e autoria da base do código possuem registro oficial de propriedade intelectual e prova de existência gravados em Blockchain, nas redes **Polygon Mainnet** ou **Ethereum Mainnet**, com transações perpétuas sempre assinadas pelos detentores de direitos autorais Wallet EVM: `0xF72C0Ee272eEf5c52018dA877ED2EF61c9434015`.
 
@@ -365,7 +368,6 @@ Para mais informações, consulte o arquivo [PRIVACY.md](PRIVACY.md).
 - **Modo Avançado (Teste de Latência, Node Próprio e Perfil Hard):** Inclui medidor de **Latência da Pool/Node** em tempo real (Ping TCP/ICMP), **Modo Usuário Nobre** para minerar diretamente no seu Node Bitcoin Core via RPC (`127.0.0.1:8332`) e **Modo Usuário Hard** para controle manual de threads/afinidade com recuperação de perfil salvo e indicador `Custom Avancado: NTh`.
 - **Conteúdo Educativo e Útil:** Links de conteúdos para aprendizado sobre Dinheiro, Bitcoin e Liberdade, Criptoativos, Mercado Financeiro, Custódia, Segurança e Privacidade, além de Cotação do Bitcoin, Dólar e Euro em Tempo Real.
 - **Motor de Alta Eficiência:** O motor por trás da incrível mineração do MinerIsma é o potente `cpuminer-opt` otimizado por JayDDee, que é capaz de superar em pelo menos 50 vezes a potência de um dispositivo minerador NerdMiner, usando apenas 1 Thread de seu Computador! Ou seja, cada única thread de seu Pc entrega no mínimo 50x mais potência do que um famoso aparelho minerador de Bitcoin NerdMiner. Essa potência na realidade pode ultrapassar 300x numa única thread de acordo com seu processador.
-- **Segurança Local e Integridade (Anti-Adulteração):** Selo de integridade SHA-256 no arquivo de configuração (100% portátil), bloqueio preventivo diante de alterações externas não autorizadas com botão **Restaurar Endereço**, exibição mascarada da carteira no título do Console e auditoria silenciosa do processo na partida e a cada 6 horas.
 - **Função Timer Inteligente (Agendamento de Potência e Horários):** Automatize sua rotina de mineração com uma **Faixa Base** + até **5 faixas personalizadas (Fx1 a Fx5)** por dias da semana e horários. Alterne automaticamente entre perfis leves no horário comercial, maior potência ou **Perfil Hard** na madrugada e pausas programadas — com proteção anti *thermal cycling* (mínimo de 1h por faixa), detector de conflitos de horário, integração total com o Modo Pulsar e adaptação automática de threads em diferentes CPUs via PenDrive.
 - **Suporte Inteligente à Temperatura da CPU no Tray:** Integração dedicada com o **Core Temp** (versão portátil 64-bit) diretamente pelo menu **Painel do Minerador → Temperatura CPU**. Acompanha pré configuração otimizada, e assistente em 2 cliques que baixa do site oficial, extrai automaticamente para a pasta `temperature` e inicia o monitoramento. — A iniciativa visa incentivar o uso de monitoramento de temperatura da CPU junto à mineração, um cuidado vital para a boa atividade e faz parte do aprendizado.
 

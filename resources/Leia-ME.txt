@@ -23,6 +23,8 @@ O **MinerIsma** foi desenvolvido para transformar qualquer computador com Window
   Devido à natureza dos algoritmos de mineração criptográfica, softwares antivírus e o Windows Defender frequentemente emitem alertas de "falso positivo" (PUP/CoinMiner). Todo o código do MinerIsma e seus motores são transparentes, auditáveis e distribuídos sob licença livre **GNU General Public License v3.0 (GPLv3)**.
 - **Motor Seguro e Auditado:**  
   O aplicativo utiliza como motor de computação o consagrado e auditado **`cpuminer-opt` (v26.1) desenvolvido e otimizado por JayDDee**, com código aberto e ampla confiabilidade na comunidade cripto.
+- **Segurança Local e Integridade (Anti-Adulteração):** 
+  Selo de integridade SHA-256 no arquivo de configuração (100% portátil), bloqueio preventivo diante de alterações externas não autorizadas com botão **Restaurar Endereço**, exibição mascarada da carteira no título do Console e auditoria silenciosa do processo na partida e a cada 6 horas.
 - **Registro Imutável em Blockchain:**  
   A integridade e autoria da base do código possuem registro oficial de propriedade intelectual e prova de existência gravados em Blockchain, nas redes **Polygon Mainnet** ou **Ethereum Mainnet**, com transações perpétuas sempre assinadas pelos detentores de direitos autorais Wallet EVM: `0xF72C0Ee272eEf5c52018dA877ED2EF61c9434015`.
 
@@ -87,7 +89,6 @@ Para mais informações, consulte o arquivo [PRIVACY.md](PRIVACY.md).
 - **Modo Avançado (Teste de Latência, Node Próprio e Perfil Hard):** Inclui medidor de **Latência da Pool/Node** em tempo real (Ping TCP/ICMP), **Modo Usuário Nobre** para minerar diretamente no seu Node Bitcoin Core via RPC (`127.0.0.1:8332`) e **Modo Usuário Hard** para controle manual de threads/afinidade com recuperação de perfil salvo e indicador `Custom Avancado: NTh`.
 - **Conteúdo Educativo e Útil:** Links de conteúdos para aprendizado sobre Dinheiro, Bitcoin e Liberdade, Criptoativos, Mercado Financeiro, Custódia, Segurança e Privacidade, além de Cotação do Bitcoin, Dólar e Euro em Tempo Real.
 - **Motor de Alta Eficiência:** O motor por trás da incrível mineração do MinerIsma é o potente `cpuminer-opt` otimizado por JayDDee, que é capaz de superar em pelo menos 50 vezes a potência de um dispositivo minerador NerdMiner, usando apenas 1 Thread de seu Computador! Ou seja, cada única thread de seu Pc entrega no mínimo 50x mais potência do que um famoso aparelho minerador de Bitcoin NerdMiner. Essa potência na realidade pode ultrapassar 300x numa única thread de acordo com seu processador.
-- **Segurança Local e Integridade (Anti-Adulteração):** Selo de integridade SHA-256 no arquivo de configuração (100% portátil), bloqueio preventivo diante de alterações externas não autorizadas com botão **Restaurar Endereço**, exibição mascarada da carteira no título do Console e auditoria silenciosa do processo na partida e a cada 6 horas.
 - **Função Timer Inteligente (Agendamento de Potência e Horários):** Automatize sua rotina de mineração com uma **Faixa Base** + até **5 faixas personalizadas (Fx1 a Fx5)** por dias da semana e horários. Alterne automaticamente entre perfis leves no horário comercial, maior potência ou **Perfil Hard** na madrugada e pausas programadas — com proteção anti *thermal cycling* (mínimo de 1h por faixa), detector de conflitos de horário, integração total com o Modo Pulsar e adaptação automática de threads em diferentes CPUs via PenDrive.
 - **Suporte Inteligente à Temperatura da CPU no Tray:** Integração dedicada com o **Core Temp** (versão portátil 64-bit) diretamente pelo menu **Painel do Minerador → Temperatura CPU**. Acompanha pré configuração otimizada, e assistente em 2 cliques que baixa do site oficial, extrai automaticamente para a pasta `temperature` e inicia o monitoramento. — A iniciativa visa incentivar o uso de monitoramento de temperatura da CPU junto à mineração, um cuidado vital para a boa atividade e faz parte do aprendizado.
 
@@ -258,7 +259,6 @@ O MinerIsma é 100% gratuito e de código aberto. Se o projeto te ajudou, gerou 
 
 ---
 *Licenciado sob a GNU General Public License v3.0 (GPLv3).*
-
 
 
 ================================================================================

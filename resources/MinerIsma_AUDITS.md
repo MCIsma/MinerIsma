@@ -1,9 +1,9 @@
 # Security & Source Code Audit Report — MinerIsma & cpuminer-opt
 
     ===========================================================================
-    PROJECT : MinerIsma v2.3.0 Beta (Solo Bitcoin Lottery Mining Manager)
+    PROJECT : MinerIsma v2.3.1 Beta (Solo Bitcoin Lottery Mining Manager)
     ENGINE  : cpuminer-opt v26.1 (by JayDDee) — Locked to SHA-256d (Bitcoin)
-    AUDITS  : Part I (2026-10-25 - Engine) | Part II (2026-11-25 - Manager v2.3.0)
+    AUDITS  : Part I (2026-10-25 - Engine) | Part II (2026-12-02 - Manager v2.3.1)
     TOOL    : Google Gemini Argon Pro High (Static Code & Network Inspection)
     STATUS  : 100% CLEAN — Zero Malware, Zero Hidden Dev Fees, Zero Open Ports
     ===========================================================================
@@ -14,7 +14,7 @@
 
 ## Executive Summary
 
-This technical audit report attests that both the **cpuminer-opt v26.1** mining engine and the **MinerIsma (`MinerManager.ps1` v2.3.0)** management script are **100% clean, legitimate, and free of malicious code, backdoors, or hidden developer fees (Dev Fees)**. In addition, v2.3.0 introduces active local anti-tampering defenses (`WalletSeal` SHA-256 verification, periodic `cpuminer` process argument validation, and masked wallet UI display) without sacrificing portability or user privacy. All source code is open, transparent, and verifiable.
+This technical audit report attests that both the **cpuminer-opt v26.1** mining engine and the **MinerIsma (`MinerManager.ps1` v2.3.1)** management script are **100% clean, legitimate, and free of malicious code, backdoors, or hidden developer fees (Dev Fees)**. In addition, v2.3.1 introduces active local anti-tampering defenses (`WalletSeal` SHA-256 verification, periodic `cpuminer` process argument validation, and masked wallet UI display) without sacrificing portability or user privacy. All source code is open, transparent, and verifiable.
 
 ---
 
@@ -79,7 +79,7 @@ Although 100% of the repository was inspected, ~95% of `cpuminer-opt` files pert
 
 ---
 
-# PART II — `MinerIsma` (`MinerManager.ps1` v2.3.0) Security & Anti-Tampering Analysis (2026-11-25)
+# PART II — `MinerIsma` (`MinerManager.ps1` v2.3.1) Security & Anti-Tampering Analysis (2026-12-02)
 
 ### 1. Can the MinerIsma Script Open Any Vulnerability on the User's PC?
 
@@ -93,23 +93,23 @@ Although 100% of the repository was inspected, ~95% of `cpuminer-opt` files pert
 
 ---
 
-### 2. Local Configuration Shielding & Runtime Integrity Defenses (Introduced in v2.3.0)
+### 2. Local Configuration Tamper-Shielding and Runtime Integrity (`MinerManager.ps1` v2.3.1)
 
-To protect the user's payout destination against external clipboard hijackers, unauthorized manual edits to `MinerIsma_Config.json`, or rogue background processes, **MinerIsma v2.3.0** implements a three-layer local integrity architecture:
+To protect the user's reward destination against clipboard hijackers, unauthorized manual edits to `MinerIsma_Config.json`, or rogue background processes, **MinerIsma v2.3.1** implements a four-layer local defense architecture:
 
-1. **Cryptographic Configuration Seal (`WalletSeal` — SHA-256):**
-   * Whenever the user legitimately saves or updates their Bitcoin address inside MinerIsma's graphical interface, the manager computes a deterministic **SHA-256 cryptographic seal (`WalletSeal`)** bound to the wallet string and stores it alongside the configuration (mirrored in `%LOCALAPPDATA%\MinerIsma`).
-   * **Portable & Privacy-Preserving by Design:** `WalletSeal` does **not** bind the wallet to a Windows Machine SID, hardware serial number, or Microsoft account, nor does it transmit any data to external servers. Users can freely copy their MinerIsma folder to another PC or run it directly from a USB flash drive without false-positive lockouts.
-   * **Automatic Tamper Detection & Self-Healing:** On startup—and continuously during runtime—if an external script or unauthorized editor modifies the Bitcoin address in `MinerIsma_Config.json` without matching the valid `WalletSeal`, MinerIsma immediately blocks the altered address, automatically restores the last authentic sealed wallet from its local backup, and alerts the user via a prominent warning dialog.
-2. **Periodic `cpuminer` Process Integrity Verification:**
-   * While mining is active, MinerIsma's background supervisor periodically inspects the running `cpuminer-*.exe` process via Windows WMI/CIM (`Win32_Process`) to verify its active command-line arguments (`-u` / `--coinbase-addr` and `-o`).
-   * If an external process kills the legitimate engine and spawns an unauthorized `cpuminer` instance pointing to a foreign wallet or pool, MinerIsma immediately terminates the rogue process, logs the security event, and restarts the verified engine with the user's authentic sealed configuration.
-3. **Masked Wallet Display in the User Interface:**
-   * To prevent shoulder-surfing or accidental exposure during screenshots and livestreams, the tray menu and configuration screens display the active Bitcoin address in a **masked format** (e.g., `bc1qxy...89ab`), revealing only the first and last characters while keeping the full payout address intact internally.
-4. **Self-Verification of Release Package Integrity (SHA-256):**
-   * Users can verify the authenticity of their downloaded `MinerIsma_v2.x.x.exe` package against the official Polygon or Ethereum Blockchain record at any time by running in PowerShell:
+1. **Local Configuration Shielding via SHA-256 Cryptographic Seal (`WalletSeal`):**
+   * Whenever the user legitimately saves or updates their Bitcoin wallet, pool, or local node settings through the MinerIsma GUI, the manager computes a **deterministic SHA-256 cryptographic seal (`WalletSeal`)** bound to the Bitcoin address, Pool URL, and Local Node flag, storing it alongside the configuration (mirrored in `%LOCALAPPDATA%\MinerIsma`)[cite: 20].
+   * **Portable, Version-Persistent, and Unbound from Hardware or Accounts:** The `WalletSeal` **does not tie** the wallet to any machine ID, hardware serial number, or Windows account, preserves seamless cross-version compatibility across updates, and **transmits zero data to external servers** — allowing unrestricted portable use across different PCs or directly from USB flash drives[cite: 20].
+   * **Automatic Tamper Detection, Preventive Blocking, and Assisted Restoration:** At startup, if any external program or unauthorized edit modifies the Bitcoin address, Pool URL, or Local Node setting in `MinerIsma_Config.json` without a matching valid `WalletSeal`, MinerIsma **immediately blocks mining startup** (preventing hashpower redirection), freezes configuration overwrites, displays a security warning inside the **Your Bitcoin Wallet** dialog, and provides a **Restore Address** button to recover the last authentic sealed wallet from the local backup[cite: 20].
+2. **Periodic Runtime Process Integrity Audit (`cpuminer`):**
+   * At mining startup and **periodically every 6 hours**, MinerIsma's background supervisor inspects the running `cpuminer-*.exe` process via Windows WMI/CIM (`Win32_Process`) to verify its live command-line arguments (wallet `-u` / `--coinbase-addr` and target `-o`)[cite: 20].
+   * If any discrepancy or unauthorized redirection is detected, MinerIsma logs a security integrity alert, terminates the divergent process, and immediately restarts the official engine using the user's sealed configuration[cite: 20].
+3. **Masked Active Wallet Display in Console Title:**
+   * To prevent accidental exposure during screenshots, screen recordings, or livestreams (*shoulder-surfing*), the Console window title bar displays the active Bitcoin address in **masked format** (e.g., `bc1qxy . . . 89ab`), showing only the first 6 and last 6 characters while keeping the full address intact internally[cite: 20].
+4. **Self-Verification of Package Integrity (SHA-256):**
+   * Users can independently verify the authenticity of their `MinerIsma_v2.3.1.exe` package against the official Blockchain prior-art record at any time by running in PowerShell:
 
-    Get-FileHash .\MinerIsma_v2.3.0.exe -Algorithm SHA256
+     `Get-FileHash .\MinerIsma_v2.3.1.exe -Algorithm SHA256`
 
 <br>
 
@@ -121,16 +121,16 @@ To protect the user's payout destination against external clipboard hijackers, u
 *(⬆️ [Back to English / Voltar ao Topo](#security--source-code-audit-report--minerisma--cpuminer-opt))*
 
     ===========================================================================
-    PROJETO : MinerIsma v2.3.0 Beta (Gerenciador de Mineração Solo de Bitcoin)
+    PROJETO : MinerIsma v2.3.1 Beta (Gerenciador de Mineração Solo de Bitcoin)
     MOTOR   : cpuminer-opt v26.1 (por JayDDee) — Travado em SHA-256d (Bitcoin)
-    LAUDOS  : Parte I (25/10/2026 - Motor) | Parte II (25/11/2026 - Gestor v2.3.0)
+    LAUDOS  : Parte I (25/10/2026 - Motor) | Parte II (02/12/2026 - Gestor v2.3.1)
     FERRAM. : IA Google Gemini Argon Pro Alto (Inspeção Estática e de Rede)
     STATUS  : 100% LIMPO — Zero Malware, Zero Taxa Oculta, Zero Portas Abertas
     ===========================================================================
 
 ## Resumo Executivo
 
-Este relatório técnico de auditoria atesta que tanto o motor de mineração **cpuminer-opt v26.1** quanto o script gerenciador **MinerIsma (`MinerManager.ps1` v2.3.0)** são **100% limpos, legítimos e isentos de código malicioso, portas dos fundos (*backdoors*) ou taxas ocultas de desenvolvedor (*Dev Fees*)**. Além disso, a versão v2.3.0 incorpora defesas locais ativas contra adulteração externa (selo criptográfico SHA-256 `WalletSeal`, verificação periódica de integridade do processo `cpuminer` e exibição mascarada da carteira na interface), mantendo total portabilidade e privacidade. Todo o código-fonte é aberto, transparente e auditável.
+Este relatório técnico de auditoria atesta que tanto o motor de mineração **cpuminer-opt v26.1** quanto o script gerenciador **MinerIsma (`MinerManager.ps1` v2.3.1)** são **100% limpos, legítimos e isentos de código malicioso, portas dos fundos (*backdoors*) ou taxas ocultas de desenvolvedor (*Dev Fees*)**. Além disso, a versão v2.3.1 incorpora defesas locais ativas contra adulteração externa (selo criptográfico SHA-256 `WalletSeal`, verificação periódica de integridade do processo `cpuminer` e exibição mascarada da carteira na interface), mantendo total portabilidade e privacidade. Todo o código-fonte é aberto, transparente e auditável.
 
 ---
 
@@ -195,7 +195,7 @@ Todos os arquivos do repositório foram verificados, mas ~95% deles tratam de f�
 
 ---
 
-# PARTE II — Análise de Segurança e Blindagem do `MinerIsma` (`MinerManager.ps1` v2.3.0) (25/11/2026)
+# PARTE II — Análise de Segurança e Blindagem do `MinerIsma` (`MinerManager.ps1` v2.3.1) (02/12/2026)
 
 ### 1. O Código do MinerIsma Pode Abrir Alguma Vulnerabilidade no PC do Usuário?
 
@@ -209,20 +209,20 @@ Todos os arquivos do repositório foram verificados, mas ~95% deles tratam de f�
 
 ---
 
-### 2. Blindagem Local da Configuração e Integridade em Tempo de Execução (Novidades da v2.3.0)
+### 2. Blindagem Local da Configuração e Integridade em Tempo de Execução (`MinerManager.ps1` v2.3.1)
 
-Para proteger o destino das recompensas do usuário contra sequestradores de área de transferência (*clipboard hijackers*), edições manuais não autorizadas no `MinerIsma_Config.json` ou processos maliciosos em segundo plano, o **MinerIsma v2.3.0** implementa uma arquitetura local de defesa em três camadas:
+Para proteger o destino das recompensas do usuário contra sequestradores de área de transferência (*clipboard hijackers*), edições manuais não autorizadas no `MinerIsma_Config.json` ou processos maliciosos em segundo plano, o **MinerIsma v2.3.1** implementa uma arquitetura local de defesa em quatro camadas:
 
 1. **Blindagem Local da Configuração via Selo Criptográfico SHA-256 (`WalletSeal`):**
-   * Sempre que o usuário salva ou altera seu endereço Bitcoin legitimamente pela interface gráfica do MinerIsma, o gerenciador calcula um **selo criptográfico determinístico SHA-256 (`WalletSeal`)** vinculado ao endereço configurado e o grava junto à configuração (espelhado em `%LOCALAPPDATA%\MinerIsma`).
-   * **Portátil e Sem Vínculo com Hardware ou Conta:** O `WalletSeal` **não vincula** a carteira ao ID da máquina, número de série de hardware ou conta do Windows, e **não envia nenhum dado para servidores externos** — permitindo o uso livre e imediato da pasta do MinerIsma em outros computadores ou diretamente a partir de PenDrives.
-   * **Detecção Automática de Adulteração e Autorrestauração:** Na inicialização — e continuamente durante a execução — se qualquer programa externo ou edição não autorizada alterar o endereço Bitcoin no arquivo `MinerIsma_Config.json` sem corresponder ao `WalletSeal` válido, o MinerIsma bloqueia imediatamente o endereço adulterado, restaura automaticamente a última carteira autêntica selada a partir do backup local e exibe um alerta de segurança ao usuário.
-2. **Verificação Periódica de Integridade do Processo `cpuminer`:**
-   * Durante a mineração ativa, o supervisor em segundo plano do MinerIsma inspeciona periodicamente o processo `cpuminer-*.exe` em execução via Windows WMI/CIM (`Win32_Process`) para validar seus argumentos reais de linha de comando (`-u` / `--coinbase-addr` e `-o`).
-   * Caso algum processo externo encerre o motor legítimo e inicie uma instância clandestina do `cpuminer` apontando para outra carteira ou pool, o MinerIsma encerra imediatamente o processo invasor, registra a ocorrência no log e reinicia o motor verificado com a configuração selada do usuário.
-3. **Exibição Mascarada da Carteira Ativa na Interface:**
-   * Para evitar exposição acidental durante capturas de tela, gravações ou transmissões ao vivo (*shoulder-surfing*), o menu do Tray e as telas de configuração exibem o endereço Bitcoin ativo em **formato mascarado** (ex.: `bc1qxy...89ab`), mostrando apenas os caracteres iniciais e finais enquanto mantém o endereço completo íntegro internamente.
+   * Sempre que o usuário salva ou altera sua carteira, pool ou modo de Node legitimamente pela interface gráfica do MinerIsma, o gerenciador calcula um **selo criptográfico determinístico SHA-256 (`WalletSeal`)** vinculado ao endereço Bitcoin, à URL da Pool e ao modo Node Próprio, gravando-o junto à configuração (espelhado em `%LOCALAPPDATA%\MinerIsma`).
+   * **Portátil, Permanente e Sem Vínculo com Hardware ou Conta:** O `WalletSeal` **não vincula** a carteira ao ID da máquina, número de série de hardware ou conta do Windows, preserva compatibilidade automática entre atualizações de versão e **não envia nenhum dado para servidores externos** — permitindo o uso livre e imediato da pasta do MinerIsma em outros computadores ou diretamente a partir de PenDrives.
+   * **Detecção Automática de Adulteração, Bloqueio Preventivo e Restauração Assistida:** Na inicialização, se qualquer programa externo ou edição não autorizada alterar o endereço Bitcoin, a Pool ou o modo Node no arquivo `MinerIsma_Config.json` sem corresponder ao `WalletSeal` válido, o MinerIsma **bloqueia imediatamente o início da mineração** (impedindo o envio de poder computacional a terceiros), congela a sobrescrita da configuração, exibe um alerta de segurança na tela **Sua Carteira Bitcoin** e disponibiliza o botão **Restaurar Endereço** para recuperar a última carteira autêntica selada a partir do backup local.
+2. **Auditoria Periódica de Integridade do Processo `cpuminer`:**
+   * Na inicialização da mineração e **periodicamente a cada 6 horas**, o supervisor em segundo plano do MinerIsma inspeciona o processo `cpuminer-*.exe` em execução via Windows WMI/CIM (`Win32_Process`) para validar seus argumentos reais de linha de comando (carteira `-u` / `--coinbase-addr` e destino `-o`).
+   * Caso alguma divergência ou redirecionamento clandestino seja detectado, o MinerIsma registra o alerta de integridade no log, encerra o processo divergente e reinicia imediatamente o motor oficial com a configuração selada do usuário.
+3. **Exibição Mascarada da Carteira Ativa no Console:**
+   * Para evitar exposição acidental durante capturas de tela, gravações ou transmissões ao vivo (*shoulder-surfing*), a barra de título da janela do Console exibe o endereço Bitcoin ativo em **formato mascarado** (ex.: `bc1qxy . . . 89ab`), mostrando apenas os 6 caracteres iniciais e os 6 finais enquanto mantém o endereço completo íntegro internamente[cite: 20].
 4. **Verificação Própria de Integridade do Pacote (SHA-256):**
-   * O próprio usuário pode comprovar a autenticidade do seu pacote `MinerIsma_v2.x.x.exe` frente ao registro oficial na Blockchain Polygon ou Ethereum a qualquer momento executando no PowerShell:
+   * O próprio usuário pode comprovar a autenticidade do seu pacote `MinerIsma_v2.3.1.exe` frente ao registro oficial na Blockchain a qualquer momento executando no PowerShell:
 
-    Get-FileHash .\MinerIsma_v2.3.0.exe -Algorithm SHA256
+     `Get-FileHash .\MinerIsma_v2.3.1.exe -Algorithm SHA256`

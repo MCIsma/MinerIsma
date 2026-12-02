@@ -17,6 +17,32 @@ See the LICENSE file in the resources folder for more details.
 ================================================================================
 ```
 --------------------------------------------------------------------------------
+### [REGISTRO #12 - BASE CONSOLIDADA V2.3.0 - Beta]
+- Data do Registro   : 01/12/2026   Dec-01-2026 02:41:47 PM UTC-03
+- Arquivo Empacotado : MinerIsma_v2.3.0.exe
+- Hash SHA-256       : (0x)EB4078AD16B74E1BA3FD8BCB3ECE5492C91E7F1EA0104FDBF3E749E4487F293B
+- Rede / Blockchain  : Ethereum Mainnet
+- Hash Transacao (Tx): 0x7d849c4e9ccbe31cc69dd7873de3427c531b769630bcb35d7ceeada9c8a267fe
+- Link Verificador   : https://etherscan.io/tx/0x7d849c4e9ccbe31cc69dd7873de3427c531b769630bcb35d7ceeada9c8a267fe
+- Carteira Assinante : 0xF72C0Ee272eEf5c52018dA877ED2EF61c9434015
+- Marcos da Versao   : Esta versão contempla os seguintes aprimoramentos e implementações desde a última versão consolidada:
+
+- Segurança reforçada: Blindagem local da configuração via selo criptográfico SHA-256 (WalletSeal) com validação contra alterações externas não autorizadas, abertura automática da janela da carteira com alerta visual e ação "Restaurar Endereco" (preservando 100% a portabilidade sem vínculo com conta Windows);
+- Exibição mascarada da carteira ativa (bc1q . . . ....) na barra de título do Console para conferencia rápida e proteção de privacidade em capturas de tela;
+- Verificação de integridade do processo cpuminer na inicialização e a cada 6 horas (ativa apenas quando o Modo Pulsar não está em uso).
+- Nova Função Timer de alta precisão (Painel do Minerador -> Funcao Timer): permite configurar Faixa Base + até 5 faixas agendadas (Fx1 a Fx5) com nomes opcionais, horário 24h (incluindo virada de meia-noite), seleção de dias da semana e controle de potência (Pausar Mineração, perfis seguros de Threads da CPU ou Perfil Hard);
+- Validações inteligentes na Função Timer: proteção anti thermal-cycling (duração mínima de 1 hora por faixa), detecção automática de conflitos entre horários/dias, visor resumo somente leitura e adaptação automática de threads ao usar o MinerIsma via PenDrive em CPUs diferentes;
+- Hierarquia limpa sem conflitos entre Timer, Pausa Manual/Temporizada, Modo Pulsar e Modo Avançado (a agenda pode ser desativada e mantida guardada no arquivo de configuração).
+- Suporte Inteligente de Temperatura da CPU no Tray (Painel do Minerador -> Temperatura CPU): detecção automática do Core Temp em execução ou instalado, assistente em 2 cliques para baixar o arquivo oficial portátil 64-bit e importar o .zip (ou .exe) direto para a pasta 'temperature' preservando o CoreTemp.ini pre-configurado e os pacotes de idiomas do mesmo; Incluído nova pasta 'temperature' na estrutura de arquivos, para contemplar configurações específicas para o Suporte Inteligente de Temperatura da CPU.
+- Atualização contínua do câmbio Dólar/Euro a cada 60 segundos usando a taxa comercial em tempo real via CoinGecko (com fallback automático em cascata via Frankfurter, Open ER-API e AwesomeAPI) e atualização sob demanda ao clicar no item;
+- Atualização do pacote externo de idiomas (MinerIsma_Langs.json v1.2) cobrindo 100% dos novos recursos de segurança, Função Timer e Suporte a Temperatura da CPU em Frances, Alemão, Árabe, mais idiomas recém agregados, Russo e Chinês Simplificado; Por tanto o MinerIsma agora tem Suporte Multilíngue expandido, contando com três idiomas nativos completos — Português (BR), Inglês (EN) e Espanhol (ES) — e cinco idiomas adicionais dedicados à interface: Francês (FR), Alemão (DE), Árabe (AR), Russo (RU) e Chinês Simplificado (CN), com detecção inteligente do idioma do Windows.
+- Expansão da auto-detecção inteligente de CPUs (Initialize-CpuDetection): adicionado suporte nativo completo a linha Intel Xeon (kits X79 E5 v1/v2 em AVX, kits X99 E5 v3/v4, E3, Workstations e Scalable em AVX2/AVX-512), além de cobertura ampliada para Intel Core series 100/200, Intel Serie N (N95 a N355), AMD FX/A-Series, AMD Athlon Zen e proteção dedicada para notebooks AMD Ryzen 7020/7030.
+- Ajuste de dimensões, centralização e quebra automática de texto nas janelas para evitar cortes em telas menores, e melhor experiência e usabilidade, calibragens e correções diversas.
+- Implementada a Função Loading, que exibe um indicador visual de carregamento durante a inicialização do MinerIsma, mantendo todas as funções do sistema plenamente disponíveis desde o primeiro instante.
+- Incluído o cabeçalho com o Registro #11 em Blockchain para "MinerIsma_v2.2.0.exe" última versão consolidada anterior.
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
 ### [REGISTRO #11 - BASE CONSOLIDADA V2.2.0 - Beta]
 - Data do Registro   : 16/11/2026    19:41 UTC-03 LOCAL
 - Arquivo Empacotado : MinerIsma_v2.2.0.exe
@@ -155,33 +181,27 @@ https://polygonscan.com/tx/0xda0aed37e52cde8a3fbb6d59f6f091d931384a7923068f5e7f5
 ```
 ================================================================================
 Próximo Registro:
+
 --------------------------------------------------------------------------------
-### [REGISTRO #12 - BASE CONSOLIDADA V2.3.0 - Beta]
-- Data do Registro   : 01/12/2026
-- Arquivo Empacotado : MinerIsma_v2.3.0.exe
+### [REGISTRO #13 - BASE CONSOLIDADA V2.3.1 - Beta]
+- Data do Registro   : 02/12/2026
+- Arquivo Empacotado : MinerIsma_v2.3.1.exe
 - Hash SHA-256       : <INSERIR_HASH_SHA256_DO_ARQUIVO_EXE>
 - Rede / Blockchain  : Ethereum Mainnet
 - Hash Transacao (Tx): <INSERIR_TXID_DA_TRANSACAO>
 - Link Verificador   : https://etherscan.io/tx/<TXID>)
 - Carteira Assinante : 0xF72C0Ee272eEf5c52018dA877ED2EF61c9434015
-- Marcos da Versao   : Esta versão contempla os seguintes aprimoramentos e implementações desde a última versão consolidada:
-- Segurança reforçada: Blindagem local da configuração via selo criptográfico SHA-256 (WalletSeal) com validação contra alterações externas não autorizadas, abertura automática da janela da carteira com alerta visual e ação "Restaurar Endereco" (preservando 100% a portabilidade sem vínculo com conta Windows);
-- Exibição mascarada da carteira ativa (bc1q . . . ....) na barra de título do Console para conferencia rápida e proteção de privacidade em capturas de tela;
-- Verificação de integridade do processo cpuminer na inicialização e a cada 6 horas (ativa apenas quando o Modo Pulsar não está em uso).
-- Nova Função Timer de alta precisão (Painel do Minerador -> Funcao Timer): permite configurar Faixa Base + até 5 faixas agendadas (Fx1 a Fx5) com nomes opcionais, horário 24h (incluindo virada de meia-noite), seleção de dias da semana e controle de potência (Pausar Mineração, perfis seguros de Threads da CPU ou Perfil Hard);
-- Validações inteligentes na Função Timer: proteção anti thermal-cycling (duração mínima de 1 hora por faixa), detecção automática de conflitos entre horários/dias, visor resumo somente leitura e adaptação automática de threads ao usar o MinerIsma via PenDrive em CPUs diferentes;
-- Hierarquia limpa sem conflitos entre Timer, Pausa Manual/Temporizada, Modo Pulsar e Modo Avançado (a agenda pode ser desativada e mantida guardada no arquivo de configuração).
-- Suporte Inteligente de Temperatura da CPU no Tray (Painel do Minerador -> Temperatura CPU): detecção automática do Core Temp em execução ou instalado, assistente em 2 cliques para baixar o arquivo oficial portátil 64-bit e importar o .zip (ou .exe) direto para a pasta 'temperature' preservando o CoreTemp.ini pre-configurado e os pacotes de idiomas do mesmo; Incluído nova pasta 'temperature' na estrutura de arquivos, para contemplar configurações específicas para o Suporte Inteligente de Temperatura da CPU.
-- Atualização contínua do câmbio Dólar/Euro a cada 60 segundos usando a taxa comercial em tempo real via CoinGecko (com fallback automático em cascata via Frankfurter, Open ER-API e AwesomeAPI) e atualização sob demanda ao clicar no item;
-- Atualização do pacote externo de idiomas (MinerIsma_Langs.json v1.2) cobrindo 100% dos novos recursos de segurança, Função Timer e Suporte a Temperatura da CPU em Frances, Alemão, Árabe, mais idiomas recém agregados, Russo e Chinês Simplificado; Por tanto o MinerIsma agora tem Suporte Multilíngue expandido, contando com três idiomas nativos completos — Português (BR), Inglês (EN) e Espanhol (ES) — e cinco idiomas adicionais dedicados à interface: Francês (FR), Alemão (DE), Árabe (AR), Russo (RU) e Chinês Simplificado (CN), com detecção inteligente do idioma do Windows.
-- Expansão da auto-detecção inteligente de CPUs (Initialize-CpuDetection): adicionado suporte nativo completo a linha Intel Xeon (kits X79 E5 v1/v2 em AVX, kits X99 E5 v3/v4, E3, Workstations e Scalable em AVX2/AVX-512), além de cobertura ampliada para Intel Core series 100/200, Intel Serie N (N95 a N355), AMD FX/A-Series, AMD Athlon Zen e proteção dedicada para notebooks AMD Ryzen 7020/7030.
-- Ajuste de dimensões, centralização e quebra automática de texto nas janelas para evitar cortes em telas menores, e melhor experiência e usabilidade, calibragens e correções diversas.
-- Implementada a Função Loading, que exibe um indicador visual de carregamento durante a inicialização do MinerIsma, mantendo todas as funções do sistema plenamente disponíveis desde o primeiro instante.
-- Incluído o cabeçalho com o Registro #11 em Blockchain para "MinerIsma_v2.2.0.exe" última versão consolidada anterior.
+- Marcos da Versao   : Esta versão integra correções pontuais e agrega implementações da última versão consolidada:
+
+- Restauração das Cotações em Tempo Real (BTC, Dólar e Euro): Corrigida a falha crítica na v2.3.0 que impedia a atualização das cotações no menu principal, além de atualização imediata ao clicar sobre a cotação.
+- Selo Criptográfico `WalletSeal` de Segurança e Confiabilidade Permanente Entre Versões: O selo SHA-256 agora utiliza uma chave estrutural permanente com migração automática e silenciosa de configurações criadas nas versões `v2.2.2`, `v2.3.0` e `v2.3.1`, eliminando falsos alertas de segurança.
+- Fluxo de Bloqueio e Restauração de Carteira: Refinada a tela *Sua Carteira Bitcoin* durante alertas de alteração externa não autorizada, mantendo o botão **Restaurar Endereço** em destaque e retomando a mineração (inclusive respeitando a agenda do Timer, se ativa) imediatamente após a restauração.
+- Confirmação Inteligente na Função Timer: Ao clicar em *Salvar e Aplicar* com a caixa *"Ativar Função Timer..."* desmarcada, o MinerIsma agora exibe uma janela para confirmação de ações.
+- Incluído o cabeçalho com o Registro #12 em Blockchain para "MinerIsma_v2.3.0.exe" última versão consolidada anterior diretamente no código.
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
-### [REGISTRO #13 - PROXIMO MARCO RELEVANTE (MODELO)]
+### [REGISTRO #14 - PROXIMO MARCO RELEVANTE (MODELO)]
 - Data do Registro   : <DD/MM/AAAA>
 - Arquivo Empacotado : MinerIsma_v2.x.x.exe
 - Hash SHA-256       : <INSERIR_HASH_SHA256_DO_ARQUIVO_EXE>
